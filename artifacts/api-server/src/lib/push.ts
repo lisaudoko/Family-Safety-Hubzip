@@ -20,6 +20,8 @@ export function isValidPushToken(token: unknown): token is string {
 /** Strips control characters and caps length for text that came from a client. */
 export function cleanText(value: unknown, max = 80): string {
   return String(value ?? '')
+    // Matching control characters is the point: strip them from client text.
+    // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u001f\u007f]/g, ' ')
     .trim()
     .slice(0, max);

@@ -10,6 +10,10 @@ export async function runStartupMigrations(): Promise<void> {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
+    // Several instances can boot at once (autoscale). This transaction-scoped
+    // lock makes them run the migrations one at a time; it is released
+    // automatically at COMMIT/ROLLBACK. The key is an arbitrary fixed number.
+    await client.query("SELECT pg_advisory_xact_lock(724563001)");
 
     const statements = [
       // ── profiles ────────────────────────────────────────────────────────────
@@ -388,6 +392,12 @@ export async function runStartupMigrations(): Promise<void> {
          summary_json JSONB NOT NULL DEFAULT '{}'
        )`,
       `CREATE INDEX IF NOT EXISTS family_reports_family_period_idx ON family_reports(family_id, period)`,
+
+      // ── performance indexes (2026-11-30 review) ─────────────────────────────
+      `CREATE INDEX IF NOT EXISTS profiles_family_id_idx ON profiles(family_id)`,
+      `CREATE INDEX IF NOT EXISTS device_events_family_id_occurred_at_idx ON device_events(family_id, occurred_at)`,
+      `CREATE INDEX IF NOT EXISTS device_events_event_type_occurred_at_idx ON device_events(event_type, occurred_at)`,
+      `CREATE INDEX IF NOT EXISTS audit_log_created_at_idx ON audit_log(created_at)`,
     ];
 
     for (const sql of statements) {

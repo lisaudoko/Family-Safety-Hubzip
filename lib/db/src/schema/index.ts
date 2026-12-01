@@ -20,7 +20,11 @@ export const profilesTable = pgTable(
     created_at: timestamp('created_at').notNull().defaultNow(),
     updated_at: timestamp('updated_at').notNull().defaultNow(),
   },
-  (t) => [index('profiles_email_idx').on(t.email)],
+  (t) => [
+    index('profiles_email_idx').on(t.email),
+    // Family membership lookups (members, alerts, premium checks, deletion).
+    index('profiles_family_id_idx').on(t.family_id),
+  ],
 );
 
 export const insertProfileSchema = createInsertSchema(profilesTable).omit({
@@ -221,6 +225,8 @@ export const auditLogTable = pgTable(
   (t) => [
     index('audit_log_family_id_created_at_idx').on(t.family_id, t.created_at),
     index('audit_log_actor_id_created_at_idx').on(t.actor_id, t.created_at),
+    // Daily retention cleanup by age.
+    index('audit_log_created_at_idx').on(t.created_at),
   ],
 );
 
@@ -324,6 +330,10 @@ export const deviceEventsTable = pgTable(
     index('device_events_device_id_idx').on(t.device_id),
     index('device_events_owner_id_occurred_at_idx').on(t.owner_id, t.occurred_at),
     index('device_events_family_id_event_type_idx').on(t.family_id, t.event_type),
+    // Dashboard/analytics date ranges per family.
+    index('device_events_family_id_occurred_at_idx').on(t.family_id, t.occurred_at),
+    // Daily retention cleanup (heartbeats after 30 days, the rest after 12 months).
+    index('device_events_event_type_occurred_at_idx').on(t.event_type, t.occurred_at),
   ],
 );
 

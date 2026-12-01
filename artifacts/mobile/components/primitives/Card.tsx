@@ -52,8 +52,8 @@ export function Card({ children, variant = "elevated", pressable = false, onPres
     <AnimatedPressable
       testID={testID}
       onPress={onPress}
-      onPressIn={settings.reduceMotion ? undefined : () => (scale.value = withSpring(0.98, { damping: 18, stiffness: 380 }))}
-      onPressOut={settings.reduceMotion ? undefined : () => (scale.value = withSpring(1, { damping: 18, stiffness: 380 }))}
+      onPressIn={settings.reduceMotion ? undefined : () => (scale.set(withSpring(0.98, { damping: 18, stiffness: 380 })))}
+      onPressOut={settings.reduceMotion ? undefined : () => (scale.set(withSpring(1, { damping: 18, stiffness: 380 })))}
       accessibilityRole="button"
       style={[settings.reduceMotion ? undefined : animatedStyle, baseStyle]}
     >

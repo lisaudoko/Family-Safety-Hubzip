@@ -64,10 +64,10 @@ export function Button({
   const tone = tones[variant];
 
   const handlePressIn = () => {
-    scale.value = withSpring(0.97, { damping: 18, stiffness: 380 });
+    scale.set(withSpring(0.97, { damping: 18, stiffness: 380 }));
   };
   const handlePressOut = () => {
-    scale.value = withSpring(1, { damping: 18, stiffness: 380 });
+    scale.set(withSpring(1, { damping: 18, stiffness: 380 }));
   };
   const handlePress = () => {
     if (isDisabled) return;

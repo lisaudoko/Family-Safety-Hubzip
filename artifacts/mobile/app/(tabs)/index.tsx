@@ -35,8 +35,10 @@ export default function DashboardScreen() {
     }, []),
   );
 
+  // Read the clock once per mount (reading it during render is impure).
+  const [openedAt] = React.useState(() => Date.now());
   const weeksSinceCreation = user?.createdAt
-    ? Math.floor((Date.now() - new Date(user.createdAt).getTime()) / WEEK_MS)
+    ? Math.floor((openedAt - new Date(user.createdAt).getTime()) / WEEK_MS)
     : 0;
   const tip = WEEKLY_TIPS[weeksSinceCreation % WEEKLY_TIPS.length] ?? WEEKLY_TIPS[0]!;
 

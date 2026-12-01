@@ -2,6 +2,15 @@
 
 _Append newest entries at the top. Format: date, what, why, files, future considerations._
 
+## 2026-11-30 — Backlog sweep: progress UI, indexes, migration lock, lint + CI, fixes
+
+- **App**: child page "Learning Progress" (lessons, quizzes, badges, readiness score, per-course bars) via the existing `useChildProgress` hook, which now catches errors instead of leaving an unhandled rejection offline. Delete Account copy no longer claims every subscription is cancelled (only web/Stripe is; App Store/Play must be cancelled in the store).
+- **React Compiler rule fixes**: `Button`/`Card` use Reanimated `scale.set()` instead of assigning `.value`; Home reads the clock once per mount instead of during render; `AccessibilityContext`/`FamilyContext` effects moved below the functions they call; `screenShareInbox` updates its ref in an effect.
+- **Server**: startup migrations take `pg_advisory_xact_lock` (safe concurrent boots on autoscale); four indexes added (`profiles(family_id)`, `device_events(family_id, occurred_at)`, `device_events(event_type, occurred_at)`, `audit_log(created_at)`) in schema + startup migration; alert text cleans/caps client-supplied device names (`cleanText`); small lint fixes (`coach.ts` escape, `push.ts` intentional control-char regex annotated).
+- **Lint + CI**: `eslint.config.mjs` pins React 19.1 for eslint-plugin-react (its version detection crashes on ESLint 10) and resolves the mobile `@/` alias via its tsconfig; `react-hooks/set-state-in-effect` and `preserve-manual-memoization` set to warn (load-in-effect pattern; real fix is TanStack Query). Result: **0 lint errors repo-wide** (formatting warnings remain: CRLF/quote style). New `.github/workflows/ci.yml`: pnpm 10.20.0, Node 24, Postgres 16 service, typecheck (libs, api-server, mobile, scripts — not mockup-sandbox), `eslint --quiet`, `push-force` schema, api-server tests.
+- **Docs**: `NEXT_TASK.md` reconciled (alerts, bedtime, web filters, policy status, progress UI, indexes, lint/CI marked done; seed.ts retirement listed as a pending decision).
+- **Verification**: lint 0 errors; mobile typecheck clean. **api-server typecheck/tests not run locally** (local node_modules incomplete after the OS stopped an install for low memory) — CI on this push and Replit verify them.
+
 ## 2026-11-30 — Expo SDK 54 dependency fixes (expo-doctor)
 
 - **What**: `npx expo-doctor` flagged `expo-secure-store` at **56.0.4** (an SDK 56 release) while the app is on SDK 54, which expects ~15.0.8. It stores the session token since the SecureStore change, so this would likely fail the native build or break login. Pinned to `~15.0.8`; `expo-constants` ~18.0.14; `expo` ~54.0.38 (latest SDK 54 patch; its own sub-packages move by patch versions). Lockfile regenerated with `pnpm@10.20.0 --lockfile-only`.

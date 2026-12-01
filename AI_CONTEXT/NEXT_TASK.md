@@ -29,8 +29,8 @@ Goal: complete the foundation for the parent/child safety ecosystem while mainta
 
 - [x] Family overview dashboard (`routes/dashboard.ts`)
 - [x] Child activity summaries, device status, usage analytics (`routes/analytics.ts`)
-- [ ] Educational progress surfaced in dashboard — partial; connect to education progress (see Priority 7)
-- [ ] Policy status — blocked on Priority 5 (no policy engine exists)
+- [x] Educational progress surfaced in dashboard — _done 2026-11-30: "Learning Progress" section on the child page (lessons, quizzes, badges, readiness score, per-course %) via `useChildProgress`_
+- [x] Policy status — _the effective-policy engine exists (2026-08-08) and the child page shows "What Currently Applies"_
 - [x] Enforcement audit — _completed 2026-07-10: reviewed `devices.ts`, `dashboard.ts`, `analytics.ts`, `family.ts`, `coach.ts`, `billing.ts`, `curriculum.ts`, `notifications.ts` for family-data isolation. All endpoints correctly scope by `req.familyId`/`req.userId`; `requireParent` correctly gates parent-only routes. No new gaps found (the previously-known family.ts IDOR gaps were already fixed same-day, see Priority 4/6). Added regression tests: cross-family device PATCH/DELETE 404, cross-family analytics isolation, child-role 403 on dashboard/analytics — see `cross-family.test.ts`._
 
 ## Priority 4 — Child Account System (Done)
@@ -84,12 +84,12 @@ _Product-owner decision 2026-08-08: build all the non-native groundwork first (e
 - [ ] Cross-platform enforcement agent (iOS & Android)
 - [ ] App install blocking — iOS: via Screen Time API (`ManagedSettings`) once the entitlement above is granted
 - [ ] App usage schedules & time limits — _definition/storage exists (`device_app_rules`, see Policy Definition above), and the resolved answer now exists too (`getEffectivePolicy`); actual on-device enforcement still requires the native phase, no agent exists_
-- [ ] Device lock schedules (bedtime/school hours) — same: definition + resolution exist, enforcement doesn't
+- [x] Device lock schedules (bedtime) — _iOS: built 2026-10-28 (`lib/screenControl.ts`, DeviceActivity schedule + block-all), not yet device-tested; no Android equivalent_
 - [ ] Real per-app usage ("most time spent on apps") — _confirmed 2026-08-08: not real today. `screen_time` device events only measure Digital Village's own foreground time (`lib/deviceSync.ts`'s own comment says so); the `"activity"` event type has zero producers anywhere in the mobile app. Product-owner decision: eventual implementation should use Apple's `DeviceActivityReport` extension (on-device rendering only, per Apple's privacy model — not freely exportable to our backend), part of the native phase._
-- [ ] Website & content filtering
+- [x] Website & content filtering — _iOS: built 2026-10-28 (block search engines / Apple adult-content filter), not yet device-tested; Android: none_
 - [ ] Remote device controls
-- [ ] Parent alerts & activity monitoring
-- [ ] Tamper detection & prevention
+- [x] Parent alerts & activity monitoring — _done 2026-11-26: push alerts (Screen Time off, device inactive, milestones, weekly summary); live screen viewing with child consent_
+- [ ] Tamper detection & prevention — _partial: parents are alerted when Screen Time permission is turned off on a child iPhone (2026-11-26); nothing prevents it_
 - [ ] Location tracking — _explicitly deferred 2026-08-08 (product-owner decision): architecturally separate from Screen Time work (CoreLocation background permission, its own heavy App Store privacy review); not scoped further yet._
 
 ## Priority 6 — Security Implementation Review (Required Before Production) — DONE (2026-07-10)
@@ -126,7 +126,7 @@ _Note: auth is opaque UUID session tokens, not JWT. An `admin` role now exists, 
 ## Priority 10 — Production Readiness (Before Launch)
 
 - [ ] Complete error handling + logging review
-- [ ] Review database indexes and API performance
+- [x] Review database indexes and API performance — _done 2026-11-30: added `profiles(family_id)`, `device_events(family_id, occurred_at)`, `device_events(event_type, occurred_at)`, `audit_log(created_at)`_
 - [ ] Security review sign-off (Priority 6)
 - [ ] Complete documentation + deployment checklist (`release-readiness` skill)
 
@@ -153,13 +153,15 @@ _Done 2026-11-05 (see AI_CHANGELOG): auth brute-force limiters, trust proxy, sec
 - [ ] Decide email-verification gating (billing/coach)
 - [x] Stripe webhook idempotency — done 2026-11-05 (event-id table); out-of-order events handled via `last_stripe_event_at` (2026-11-05)
 - [x] `expo-location` removed (2026-11-05)
-- [ ] Startup migrations have no versioning/locking (autoscale: concurrent boots)
-- [ ] Fix root `pnpm run lint` (eslint-plugin-react vs ESLint 10) and add Linux CI (typecheck/lint/test); win32 binaries excluded in `pnpm-workspace.yaml` so tests don't run on Windows
-- [ ] Error monitoring (Sentry), DB index review, deployment run/build commands in `.replit`
+- [x] Startup migrations locking — _done 2026-11-30: transaction-scoped `pg_advisory_xact_lock` so concurrent boots run them one at a time (still no version table; statements are idempotent)_
+- [x] Root lint fixed + Linux CI — _done 2026-11-30: React version pinned and `@/` resolver in `eslint.config.mjs`; 0 errors repo-wide; `.github/workflows/ci.yml` runs typecheck, lint and api-server tests against Postgres on every push_
+- [ ] Error monitoring (Sentry; needs a DSN) and deployment run/build commands in `.replit` _(DB index review done 2026-11-30)_
 - [ ] `Notes.md` bugs — keyboard fix applied (auth screens) and policy-table migration fix shipped earlier; **verify all three on a device**, then delete Notes.md
 - [ ] Decide on untracked `.config/`; (mobile console.error calls reviewed 2026-11-05: benign, kept)
 
 ## Pending Decisions
+
+- **Retire `artifacts/mobile/data/seed.ts`** (approved 2026-07-10, not started): the app still reads challenges, badges, age bands and types from it. Large refactor touching most screens; confirm before starting.
 
 - ~~Curriculum single-source~~ — resolved 2026-07-10 (product owner): serve exclusively from DB; retire `artifacts/mobile/data/seed.ts`. Not yet implemented — see backlog below.
 - ~~Admin role~~ — resolved 2026-07-10: `admin` role added, scoped to consent-gated, time-boxed support sessions only (see Priority 6). No standing admin UI/surface exists or is planned; redemption is API-only.

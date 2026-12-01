@@ -1,0 +1,72 @@
+name: CI
+
+# Typecheck, lint and the API server test suite on every push and pull request.
+# Tests run against a throwaway Postgres; nothing touches the Replit database.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: digital_village_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/digital_village_test
+      NODE_ENV: test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The lockfile is pnpm 9/10 format; pnpm 12 rewrites it heavily.
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.20.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck (shared libs, server, mobile app, scripts)
+        run: |
+          pnpm run typecheck:libs
+          pnpm --filter @workspace/api-server run typecheck
+          pnpm --filter @workspace/mobile run typecheck
+          pnpm --filter ./scripts --if-present run typecheck
+
+      # Errors fail the build; formatting warnings are reported but allowed.
+      - name: Lint
+        run: pnpm exec eslint . --quiet
+
+      # A fresh database needs the base tables; the tests then apply the
+      # server's idempotent startup migrations themselves (test/global-setup.ts).
+      - name: Create database schema
+        run: pnpm --filter @workspace/db run push-force
+
+      - name: API server tests
+        run: pnpm --filter @workspace/api-server run test

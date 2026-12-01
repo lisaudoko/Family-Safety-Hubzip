@@ -32,7 +32,8 @@ export async function maybeAlertScreenTimeOff(
   if (!name) return;
   await notifyParents(device.family_id, {
     title: 'Screen Time turned off',
-    body: `Screen Time permission was turned off on ${name}'s ${device.name}. Bedtime and filters won't apply until it's turned back on.`,
+    // Device names come from the child's phone: clean and cap them.
+    body: `Screen Time permission was turned off on ${name}'s ${cleanText(device.name, 40) || 'device'}. Bedtime and filters won't apply until it's turned back on.`,
     url: `/child/${device.owner_id}`,
   });
 }
@@ -93,7 +94,7 @@ export async function alertInactiveDevices(now: Date = new Date()): Promise<numb
     alerted++;
     await notifyParents(d.familyId, {
       title: 'Device not checking in',
-      body: `${d.childName}'s ${d.name} hasn't opened Digital Village in ${INACTIVE_DAYS} days.`,
+      body: `${d.childName}'s ${cleanText(d.name, 40) || 'device'} hasn't opened Digital Village in ${INACTIVE_DAYS} days.`,
       url: `/child/${d.ownerId}`,
     });
   }

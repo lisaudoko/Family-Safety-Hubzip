@@ -118,7 +118,7 @@ export function AssessmentsPanel() {
     return (
       <View style={[styles.content, { paddingTop: 4, paddingBottom: bottomPad + 100 }]}>
         <Body color={colors.mutedForeground}>
-          Quick, honest check-ins to understand your family's digital readiness and get personalized recommendations.
+          Quick, honest check-ins to understand your family&apos;s digital readiness and get personalized recommendations.
         </Body>
 
         <View style={{ gap: spacing.md }}>

@@ -57,6 +57,25 @@ export default tseslint.config(
   {
     files: ['artifacts/mobile/**/*.{js,jsx,ts,tsx}'],
     extends: [expoConfig],
+    // eslint-plugin-react's "detect" crashes under ESLint 10 (it calls an API
+    // ESLint removed), so state the version instead. Keep in sync with
+    // artifacts/mobile (react 19.1).
+    rules: {
+      // The app loads data in effects (set loading -> fetch -> set data). That
+      // works; this React Compiler rule flags it as a performance smell. The
+      // proper fix is moving those hooks to TanStack Query, so warn for now.
+      'react-hooks/set-state-in-effect': 'warn',
+      // Informational: the compiler skipped a component that has its own
+      // useMemo/useCallback. It still runs correctly.
+      'react-hooks/preserve-manual-memoization': 'warn',
+    },
+    settings: {
+      react: { version: '19.1' },
+      // Resolve the app's "@/..." path alias from its tsconfig.
+      'import/resolver': {
+        typescript: { project: 'artifacts/mobile/tsconfig.json' },
+      },
+    },
   },
 
   // Node.js scripts and server-side packages.

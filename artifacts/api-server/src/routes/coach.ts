@@ -42,7 +42,7 @@ function sanitizeReply(text: string): string {
     .replace(/\*\*(.+?)\*\*/g, "$1")
     .replace(/(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/g, "$1")
     .replace(/__(.+?)__/g, "$1")
-    .replace(/^[*\-]\s+/gm, "- ")
+    .replace(/^[*-]\s+/gm, "- ")
     .replace(/\s*[–—]\s*/g, ", ")
     .replace(/[ \t]+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")

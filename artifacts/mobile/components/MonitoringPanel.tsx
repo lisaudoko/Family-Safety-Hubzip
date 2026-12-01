@@ -96,7 +96,7 @@ export function MonitoringPanel() {
             <Card variant="outline" style={styles.stateCard}>
               <Feather name="smartphone" size={20} color={colors.mutedForeground} />
               <Body color={colors.mutedForeground} style={styles.stateText}>
-                No devices registered yet. Once a child's device is set up, activity will show up here.
+                No devices registered yet. Once a child&apos;s device is set up, activity will show up here.
               </Body>
             </Card>
           )}

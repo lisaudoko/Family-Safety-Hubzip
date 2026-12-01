@@ -173,24 +173,6 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
     [user?.id],
   );
 
-  // Load from local cache, then hydrate from server
-  useEffect(() => {
-    if (!isAuthenticated || !user?.id) {
-      setIsLoading(false);
-      return;
-    }
-    if (loadedForUser.current === user.id) return;
-    loadedForUser.current = user.id;
-
-    (async () => {
-      await loadLocal(user.id);
-      // Skip server sync for offline (local_*) users
-      if (!user.id.startsWith("local_")) {
-        await loadFromServer(user.id);
-      }
-    })();
-  }, [isAuthenticated, user?.id, user?.role]);
-
   const loadLocal = async (userId: string) => {
     const keys = storageKeys(userId);
     try {
@@ -268,6 +250,24 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
       // keep local cache on network error
     }
   };
+
+  // Load from local cache, then hydrate from server
+  useEffect(() => {
+    if (!isAuthenticated || !user?.id) {
+      setIsLoading(false);
+      return;
+    }
+    if (loadedForUser.current === user.id) return;
+    loadedForUser.current = user.id;
+
+    (async () => {
+      await loadLocal(user.id);
+      // Skip server sync for offline (local_*) users
+      if (!user.id.startsWith("local_")) {
+        await loadFromServer(user.id);
+      }
+    })();
+  }, [isAuthenticated, user?.id, user?.role]);
 
   // ── Persistence helpers ──────────────────────────────────────────────────
 

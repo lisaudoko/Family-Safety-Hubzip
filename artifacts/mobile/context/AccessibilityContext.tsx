@@ -40,12 +40,6 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
   const [isLoading, setIsLoading] = useState(true);
   const initialized = useRef(false);
 
-  useEffect(() => {
-    if (initialized.current) return;
-    initialized.current = true;
-    loadSettings();
-  }, []);
-
   const loadSettings = async () => {
     try {
       const raw = await AsyncStorage.getItem(STORAGE_KEY);
@@ -73,6 +67,12 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
   const setFontScale = async (value: FontScale) => persist({ ...settings, fontScale: value });
   const setReduceMotion = async (value: boolean) => persist({ ...settings, reduceMotion: value });
   const setReduceHaptics = async (value: boolean) => persist({ ...settings, reduceHaptics: value });
+
+  useEffect(() => {
+    if (initialized.current) return;
+    initialized.current = true;
+    loadSettings();
+  }, []);
 
   return (
     <AccessibilityContext.Provider

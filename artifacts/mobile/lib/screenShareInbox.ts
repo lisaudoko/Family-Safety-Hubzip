@@ -14,7 +14,9 @@ const POLL_MS = 15000;
 export function useScreenShareInbox(role: "parent" | "child" | undefined): void {
   const pathname = usePathname();
   const pathRef = useRef(pathname);
-  pathRef.current = pathname;
+  useEffect(() => {
+    pathRef.current = pathname;
+  }, [pathname]);
   const shown = useRef(new Set<string>());
 
   useEffect(() => {

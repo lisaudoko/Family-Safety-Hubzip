@@ -10,6 +10,7 @@ import { useColors } from "@/hooks/useColors";
 import { useHaptics } from "@/lib/haptics";
 import { useChildPolicy } from "@/hooks/useChildPolicy";
 import { useChildDevices } from "@/hooks/useChildDevices";
+import { useChildProgress } from "@/hooks/useChildProgress";
 import { useDeviceRestrictions } from "@/hooks/useDeviceRestrictions";
 import { useDeviceAppRules } from "@/hooks/useDeviceAppRules";
 import { useEffectivePolicy } from "@/hooks/useEffectivePolicy";
@@ -28,6 +29,7 @@ import {
   H2,
   H3,
   Label,
+  ProgressBar,
   SegmentedControl,
   Small,
   TextField,
@@ -421,6 +423,7 @@ export default function ChildProfileScreen() {
   const [settingPin, setSettingPin] = useState(false);
   const [newPin, setNewPin] = useState("");
   const [requestingView, setRequestingView] = useState(false);
+  const { progress: learning, loading: learningLoading, error: learningError } = useChildProgress(child?.id);
 
   const requestScreenView = async () => {
     if (!child) return;
@@ -556,6 +559,49 @@ export default function ChildProfileScreen() {
         <H2 style={{ marginBottom: 0 }}>What Currently Applies</H2>
         <Caption color={colors.mutedForeground}>The resolved result of family defaults, {child.name}&apos;s overrides, and any device-specific settings below.</Caption>
         <EffectivePolicySummary childId={child.id} colors={colors} />
+      </View>
+
+      <View style={styles.infoSection}>
+        <H2 style={{ marginBottom: 0 }}>Learning Progress</H2>
+        {learning ? (
+          <>
+            <View style={{ flexDirection: "row", gap: spacing.sm }}>
+              {[
+                { label: "Lessons", value: String(learning.completedLessonsCount) },
+                { label: "Quizzes", value: String(learning.completedQuizzesCount) },
+                { label: "Badges", value: String(learning.earnedBadges.length) },
+                { label: "Readiness", value: learning.assessmentScore === null ? "–" : `${learning.assessmentScore}%` },
+              ].map((stat) => (
+                <Card key={stat.label} variant="outline" style={{ flex: 1, alignItems: "center", gap: spacing.xs }}>
+                  <H3 style={{ marginBottom: 0 }}>{stat.value}</H3>
+                  <Caption color={colors.mutedForeground}>{stat.label}</Caption>
+                </Card>
+              ))}
+            </View>
+            {learning.courseProgress.filter((c) => c.percent > 0).length === 0 ? (
+              <Caption color={colors.mutedForeground}>{child.name} hasn&apos;t started a course yet.</Caption>
+            ) : (
+              learning.courseProgress
+                .filter((c) => c.percent > 0)
+                .sort((a, b) => b.percent - a.percent)
+                .map((course) => (
+                  <View key={course.courseId} style={{ gap: spacing.xs }}>
+                    <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                      <Body color={colors.foreground} style={{ flex: 1 }}>{course.title}</Body>
+                      <Caption color={colors.mutedForeground}>{course.percent}%</Caption>
+                    </View>
+                    <ProgressBar value={course.percent} total={100} />
+                  </View>
+                ))
+            )}
+          </>
+        ) : learningLoading ? (
+          <Caption color={colors.mutedForeground}>Loading progress…</Caption>
+        ) : (
+          <Caption color={colors.mutedForeground}>
+            {learningError ? "Progress isn't available offline. Pull to refresh when you're connected." : "No progress yet."}
+          </Caption>
+        )}
       </View>
 
       <View style={styles.infoSection}>

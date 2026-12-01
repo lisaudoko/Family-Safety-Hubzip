@@ -425,7 +425,10 @@ export default function ProfileScreen() {
         <View style={[styles.modalBody, { backgroundColor: colors.background, flex: 1, padding: spacing.lg, gap: spacing.md }]}>
           <H2>Delete Account</H2>
           <Body color={colors.mutedForeground}>
-            This permanently deletes your account, your family, every child profile, all linked devices and activity, and cancels any subscription. This cannot be undone.
+            This permanently deletes your account, your family, every child profile, and all linked devices and activity. This cannot be undone.
+          </Body>
+          <Body color={colors.mutedForeground}>
+            A subscription bought on our website is cancelled automatically. If you subscribed in the App Store or Google Play, cancel it in your phone&apos;s subscription settings too, or it will keep renewing.
           </Body>
           <TextField
             label="Password"
