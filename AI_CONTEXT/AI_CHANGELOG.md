@@ -2,6 +2,11 @@
 
 _Append newest entries at the top. Format: date, what, why, files, future considerations._
 
+## 2026-11-30 — Expo SDK 54 dependency fixes (expo-doctor)
+
+- **What**: `npx expo-doctor` flagged `expo-secure-store` at **56.0.4** (an SDK 56 release) while the app is on SDK 54, which expects ~15.0.8. It stores the session token since the SecureStore change, so this would likely fail the native build or break login. Pinned to `~15.0.8`; `expo-constants` ~18.0.14; `expo` ~54.0.38 (latest SDK 54 patch; its own sub-packages move by patch versions). Lockfile regenerated with `pnpm@10.20.0 --lockfile-only`.
+- **Verification**: the lockfile is complete, but the local `pnpm install` was stopped by the OS for low memory before finishing, so expo-doctor was not rerun and the planned `expo prebuild` dry run (iOS/Android config-plugin check) was not done. Run `npx expo-doctor` in `artifacts/mobile` after installing; it should pass 18/18.
+
 ## 2026-11-26 — App Store listing draft; Premium feature list corrected
 
 - **What**: Drafted the App Store listing (name, subtitle, promotional text, keywords, categories, description, subscription group/products) as a Claude Doc for the product owner; all fields within Apple's limits and limited to features that exist. Product IDs proposed: `digitalvillage.premium.monthly`, `digitalvillage.premium.annual` (must match RevenueCat). App fix: the subscription screen advertised "Monthly Family Digital-Safety Report", which was never built (`family_reports` table is reserved only) — removed; "All 8 courses" changed to "Every course" (count comes from the DB).
