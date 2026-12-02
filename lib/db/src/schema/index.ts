@@ -582,6 +582,11 @@ export const familyAgreementsTable = pgTable('family_agreements', {
   rules: jsonb('rules').$type<unknown[]>().notNull().default([]),
   custom_rules: text('custom_rules').array().notNull().default([]),
   signed_at: text('signed_at'),
+  // Children who agreed to the current rules. Cleared whenever a parent changes the rules.
+  acknowledgements: jsonb('acknowledgements')
+    .$type<{ childId: string; name: string; signedAt: string }[]>()
+    .notNull()
+    .default([]),
   created_at: timestamp('created_at').notNull().defaultNow(),
   updated_at: timestamp('updated_at').notNull().defaultNow(),
 });

@@ -11,7 +11,7 @@ _Derived from the code on 2026-11-26 (`lib/db/src/schema/index.ts`, `artifacts/m
 | Child first name, age band, PIN (bcrypt hash) | Child (entered by parent) | Child profile and sign-in | `children`, `profiles` | No child email. Children cannot self-register |
 | Family name, family code | Family | Linking parent and children | `families` | |
 | Learning progress (courses, lessons, quiz scores, badges, assessment, challenges) | Parent and child | App functionality | `user_progress` | |
-| Family technology agreement | Family | App functionality | `family_agreements` | |
+| Family technology agreement, including which children agreed (name and date) | Family | App functionality | `family_agreements` | Deleted with the family |
 | Device name, platform, OS version, app version, capabilities, last sync time | Child/parent device | Showing parents which devices are linked and their status | `devices` | Device name may contain a person's name (e.g. "Sam's iPhone") |
 | Digital Village foreground time, learning-completion events, heartbeats | Device | Parent dashboard, usage summaries | `device_events` | **Only the app's own usage.** No other apps, no browsing, no location |
 | Restriction settings (bedtime, screen-time limit, web filter toggles, per-app rules) | Family / child / device | Parent controls | `family_policies`, `child_policies`, `device_restrictions`, `device_app_rules` | |

@@ -5,6 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useCurriculum } from "@/hooks/useCurriculum";
 import {
   ApiError,
+  apiAcknowledgeAgreement,
   apiAddChild,
   apiDeleteChild,
   apiGetAgreement,
@@ -53,6 +54,8 @@ export interface FamilyAgreement {
   rules: AgreementRule[];
   signedAt: string | null;
   customRules: string[];
+  /** Children who agreed to the current rules (server-managed). */
+  acknowledgements?: { childId: string; name: string; signedAt: string }[];
 }
 
 export interface AssessmentResult {
@@ -82,6 +85,8 @@ interface FamilyContextType {
   isLoading: boolean;
   initFamily: (name: string, familyId: string, parentId: string) => Promise<void>;
   addChild: (name: string, ageBand: AgeBand, familyId: string) => Promise<string | undefined>;
+  /** Child: agree to the family's current rules. Throws if the server refuses. */
+  acknowledgeAgreement: () => Promise<void>;
   /** Reload the family and progress from the server (pull-to-refresh). */
   refreshFamily: () => Promise<void>;
   removeChild: (childId: string) => Promise<void>;
@@ -224,6 +229,7 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
           rules: serverAgreement.rules as AgreementRule[],
           customRules: serverAgreement.customRules,
           signedAt: serverAgreement.signedAt,
+          acknowledgements: serverAgreement.acknowledgements ?? [],
         };
         setAgreement(agr);
         await AsyncStorage.setItem(keys.agreement, JSON.stringify(agr));
@@ -404,6 +410,16 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
     return pin;
   }, [user?.id, progress]);
 
+  const acknowledgeAgreement = useCallback(async () => {
+    const { acknowledgements } = await apiAcknowledgeAgreement();
+    setAgreement((prev) => {
+      if (!prev) return prev;
+      const next = { ...prev, acknowledgements };
+      void AsyncStorage.setItem(cacheKeys().agreement, JSON.stringify(next));
+      return next;
+    });
+  }, [user?.id]);
+
   const refreshFamily = useCallback(async () => {
     // Offline (local_*) accounts have no server copy to reload.
     if (user?.id && !user.id.startsWith("local_")) await loadFromServer(user.id);
@@ -580,6 +596,7 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
         initFamily,
         addChild,
         refreshFamily,
+        acknowledgeAgreement,
         removeChild,
         updateChild,
         setChildPin,

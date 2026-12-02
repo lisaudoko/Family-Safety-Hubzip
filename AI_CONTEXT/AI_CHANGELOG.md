@@ -2,6 +2,15 @@
 
 _Append newest entries at the top. Format: date, what, why, files, future considerations._
 
+## 2026-12-02 — Parent/child walkthrough fixes: onboarding PINs, alerts inbox, family snapshot, My rules, agreement signing, sharing
+
+- **Bug fixes**: onboarding ends on a summary with the family code and each child's PIN (Share button) and caps free accounts at one child; `apiFetch` throws `ApiError` (with `status`) and `addChild` rolls back the local child on a 4xx so the app never shows a child the server refused (network errors still keep the offline-first behavior); Home greeting follows the time of day; pull-to-refresh really reloads (`refreshFamily`, `refreshUser`); the agreement screen is read-only for children.
+- **Alerts inbox**: new `parent_alerts` table (+ `profiles.alerts_read_at`); `notifyParents` records every alert even with push off; `GET /api/alerts`, `POST /api/alerts/read` (parent only); `app/alerts.tsx`, bell with unread badge on parent Home; deleted by the retention job after 12 months.
+- **Family snapshot**: parent Home card per child (device online/last seen, Screen Time on/off, open screen-view request) from existing `/devices` and screen-share endpoints.
+- **Agreement signing**: `family_agreements.acknowledgements` (jsonb); `POST /api/family/agreement/acknowledge` (child only); cleared when a parent changes the rules; parents see who agreed. Child Home shows a "My rules" card from `GET /devices/:id/policy`.
+- **Sharing**: family code and new/reset child PIN can be shared via the system share sheet (`lib/shareText.ts`).
+- **Tests added**: `test/alerts-inbox.test.ts`, agreement acknowledgement cases in `test/family.test.ts`. **Not run locally** (local install incomplete): mobile typecheck and lint pass; api-server lint passes; run the Vitest suite on Replit/CI.
+
 ## 2026-11-30 — Backlog sweep: progress UI, indexes, migration lock, lint + CI, fixes
 
 - **App**: child page "Learning Progress" (lessons, quizzes, badges, readiness score, per-course bars) via the existing `useChildProgress` hook, which now catches errors instead of leaving an unhandled rejection offline. Delete Account copy no longer claims every subscription is cancelled (only web/Stripe is; App Store/Play must be cancelled in the store).

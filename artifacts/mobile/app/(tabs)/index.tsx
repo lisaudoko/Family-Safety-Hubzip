@@ -16,6 +16,7 @@ import { useColors } from "@/hooks/useColors";
 import { useCurriculum } from "@/hooks/useCurriculum";
 import { greeting } from "@/lib/greeting";
 import { FamilySnapshot } from "@/components/FamilySnapshot";
+import { MyRulesCard } from "@/components/MyRulesCard";
 import { useAlertsUnread } from "@/hooks/useAlertsUnread";
 import { useWeeklyTips } from "@/hooks/useWeeklyTips";
 import { spacing } from "@/constants/spacing";
@@ -124,7 +125,7 @@ export default function DashboardScreen() {
         ))}
       </View>
 
-      <TipCard tip={tip} />
+      {isParent ? <TipCard tip={tip} /> : <MyRulesCard />}
 
       {activeChallenges.length > 0 && (
         <View style={styles.section}>

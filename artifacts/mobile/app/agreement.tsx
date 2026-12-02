@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 
+import { useAuth } from "@/context/AuthContext";
 import { useFamily } from "@/context/FamilyContext";
 import { AGREEMENT_RULES } from "@/data/seed";
 import { AgreementRule } from "@/context/FamilyContext";
@@ -18,7 +19,10 @@ import { AGREEMENT_CATEGORY_COLORS } from "@/constants/agreementColors";
 export default function AgreementScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { family, agreement, saveAgreement, signAgreement } = useFamily();
+  const { user } = useAuth();
+  const { family, agreement, saveAgreement, signAgreement, acknowledgeAgreement } = useFamily();
+  const isChild = user?.role === "child";
+  const myAck = agreement?.acknowledgements?.find((a) => a.childId === user?.id);
   const haptics = useHaptics();
 
   const initRules: AgreementRule[] = AGREEMENT_RULES.map(r => ({
@@ -31,7 +35,8 @@ export default function AgreementScreen() {
   const [rules, setRules] = useState<AgreementRule[]>(agreement?.rules ?? initRules);
   const [customRules, setCustomRules] = useState<string[]>(agreement?.customRules ?? []);
   const [newRule, setNewRule] = useState("");
-  const [step, setStep] = useState<"edit" | "sign">(agreement?.signedAt ? "sign" : "edit");
+  // Children only ever read the agreement (and agree to it); parents can edit.
+  const [step, setStep] = useState<"edit" | "sign">(isChild || agreement?.signedAt ? "sign" : "edit");
   const [signed, setSigned] = useState(!!agreement?.signedAt);
 
   const categories = [...new Set(rules.map(r => r.category))];
@@ -70,6 +75,31 @@ export default function AgreementScreen() {
       Alert.alert("Error", "Failed to sign agreement. Please try again.");
     }
   };
+
+  const handleAgree = async () => {
+    try {
+      await acknowledgeAgreement();
+      await haptics.notify(Haptics.NotificationFeedbackType.Success);
+    } catch (e) {
+      Alert.alert("Couldn't save", e instanceof Error ? e.message : "Please try again.");
+    }
+  };
+
+  // The rules shown to a child come from the saved agreement, not local edit state.
+  const shownRules = isChild ? (agreement?.rules ?? rules) : rules;
+  const shownCustom = isChild ? (agreement?.customRules ?? []) : customRules;
+
+  if (isChild && !agreement) {
+    return (
+      <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.lg }]}>
+        <TouchableOpacity onPress={() => router.back()} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+          <Feather name="arrow-left" size={22} color={colors.foreground} />
+        </TouchableOpacity>
+        <H3>Family Agreement</H3>
+        <Body color={colors.mutedForeground}>Your parents haven&apos;t made a family agreement yet.</Body>
+      </ScrollView>
+    );
+  }
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.lg, paddingBottom: insets.bottom + spacing.xxl }]}>
@@ -151,20 +181,26 @@ export default function AgreementScreen() {
             <Body color={colors.foreground} style={styles.docIntro}>
               We, as a family, agree to follow these rules when using technology. These rules help keep everyone safe, respectful, and connected to each other.
             </Body>
-            {rules.filter(r => r.enabled).map(rule => (
+            {shownRules.filter(r => r.enabled).map(rule => (
               <View key={rule.id} style={styles.docRule}>
                 <Feather name="check" size={14} color={AGREEMENT_CATEGORY_COLORS[rule.category] ?? colors.primary} />
                 <Body color={colors.foreground} style={styles.docRuleText}>{rule.rule}</Body>
               </View>
             ))}
-            {customRules.map((r, idx) => (
+            {shownCustom.map((r, idx) => (
               <View key={`c${idx}`} style={styles.docRule}>
                 <Feather name="check" size={14} color={colors.primary} />
                 <Body color={colors.foreground} style={styles.docRuleText}>{r}</Body>
               </View>
             ))}
             <View style={[styles.docSeparator, { backgroundColor: colors.border }]} />
-            {signed ? (
+            {isChild ? (
+              myAck ? (
+                <Badge label={`You agreed · ${new Date(myAck.signedAt).toLocaleDateString()}`} tone={colors.success} variant="soft" icon="check-circle" />
+              ) : (
+                <Caption color={colors.mutedForeground}>Read the rules, then tap the button to agree to them.</Caption>
+              )
+            ) : signed ? (
               <Badge label={`Signed by ${family?.name ?? "Family"} · ${agreement?.signedAt ? new Date(agreement.signedAt).toLocaleDateString() : "Today"}`} tone={colors.success} variant="soft" icon="check-circle" />
             ) : (
               <Caption color={colors.mutedForeground}>
@@ -173,13 +209,25 @@ export default function AgreementScreen() {
             )}
           </Card>
 
-          {!signed && (
+          {isChild && !myAck && <Button title="I agree to these rules" icon="check" style={{ backgroundColor: colors.success }} onPress={handleAgree} />}
+          {isChild && <Button title="Done" variant="outline" onPress={() => router.back()} />}
+
+          {!isChild && agreement && (agreement.acknowledgements?.length ?? 0) > 0 && (
+            <Card variant="flat" style={{ backgroundColor: colors.secondary, gap: spacing.xs }}>
+              <Caption color={colors.mutedForeground}>Kids who agreed</Caption>
+              {agreement.acknowledgements!.map((a) => (
+                <Body key={a.childId} color={colors.foreground}>{a.name} · {new Date(a.signedAt).toLocaleDateString()}</Body>
+              ))}
+            </Card>
+          )}
+
+          {!isChild && !signed && (
             <Button title="Sign Agreement" icon="edit-3" style={{ backgroundColor: colors.success }} onPress={handleSign} />
           )}
 
-          <Button title="Edit Rules" variant="outline" onPress={() => setStep("edit")} />
+          {!isChild && <Button title="Edit Rules" variant="outline" onPress={() => setStep("edit")} />}
 
-          {signed && <Button title="Done" onPress={() => router.back()} />}
+          {!isChild && signed && <Button title="Done" onPress={() => router.back()} />}
         </>
       )}
     </ScrollView>

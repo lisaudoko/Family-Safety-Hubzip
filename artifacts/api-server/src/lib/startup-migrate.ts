@@ -348,6 +348,8 @@ export async function runStartupMigrations(): Promise<void> {
       `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS last_stripe_event_at TIMESTAMP`,
       `CREATE INDEX IF NOT EXISTS subscriptions_customer_idx ON subscriptions(stripe_customer_id)`,
 
+      `ALTER TABLE family_agreements ADD COLUMN IF NOT EXISTS acknowledgements JSONB NOT NULL DEFAULT '[]'::jsonb`,
+
       // ── parent_alerts ──────────────────────────────────────────────────────────
       `CREATE TABLE IF NOT EXISTS parent_alerts (
          id TEXT PRIMARY KEY,

@@ -300,6 +300,14 @@ export interface ApiAgreement {
   rules: unknown[];
   customRules: string[];
   signedAt: string | null;
+  acknowledgements?: { childId: string; name: string; signedAt: string }[];
+}
+
+/** A child agrees to the family's current rules. */
+export async function apiAcknowledgeAgreement(): Promise<{
+  acknowledgements: { childId: string; name: string; signedAt: string }[];
+}> {
+  return apiFetch("/family/agreement/acknowledge", { method: "POST" });
 }
 
 export async function apiGetAgreement(): Promise<{

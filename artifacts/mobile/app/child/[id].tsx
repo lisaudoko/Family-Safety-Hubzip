@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams, type Href } from "expo-router";
 import React, { useState } from "react";
-import { Alert, ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, ScrollView, Share, StyleSheet, TextInput, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -18,6 +18,7 @@ import { deviceStatusMeta } from "@/lib/deviceStatus";
 import { formatRelativeTime } from "@/lib/formatRelativeTime";
 import { AGE_BAND_COLORS, avatarColorForName } from "@/constants/identityColors";
 import { apiRequestScreenShare, type ApiDevice } from "@/lib/apiClient";
+import { kidLoginInstructions } from "@/lib/shareText";
 import {
   Avatar,
   Badge,
@@ -467,7 +468,11 @@ export default function ChildProfileScreen() {
       await haptics.notify(Haptics.NotificationFeedbackType.Success);
       setSettingPin(false);
       setNewPin("");
-      Alert.alert("PIN Updated", `${child.name} can now log in with this PIN.`);
+      const pin = newPin;
+      Alert.alert("PIN Updated", `${child.name} can now log in with this PIN.`, [
+        { text: "Share", onPress: () => void Share.share({ message: kidLoginInstructions(family?.familyCode, [{ name: child.name, pin }]) }) },
+        { text: "OK", style: "cancel" },
+      ]);
     } catch (e: any) {
       console.error("[child] set pin error:", e?.message || e);
       Alert.alert("Error", "Failed to update the PIN. Please try again.");

@@ -35,6 +35,44 @@ describe('family: child view', () => {
   });
 });
 
+describe('family: agreement acknowledgements', () => {
+  const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
+
+  it('a child can sign the current rules, and a parent edit clears the sign-offs', async () => {
+    const parent = await createParentWithFamily(cleanup, 'ack-p');
+    const child = await addChildAndLogin(cleanup, parent, 'ack-c');
+    const agreementId = randomUUID();
+    const put = (rules: unknown[]) =>
+      api.put('/api/family/agreement').set(auth(parent.token)).send({ id: agreementId, familyId: parent.familyId, rules, customRules: [] });
+    const rule = (enabled: boolean) => [{ id: 'r1', category: 'Time', rule: 'No phones at dinner', enabled }];
+    const readAcks = async () =>
+      (await api.get('/api/family/agreement').set(auth(parent.token))).body.agreement.acknowledgements;
+
+    expect((await put(rule(true))).status).toBe(200);
+
+    const ack = await api.post('/api/family/agreement/acknowledge').set(auth(child.token));
+    expect(ack.status).toBe(200);
+    // Signing twice doesn't duplicate.
+    await api.post('/api/family/agreement/acknowledge').set(auth(child.token));
+    const acks = await readAcks();
+    expect(acks).toHaveLength(1);
+    expect(acks[0].childId).toBe(child.childId);
+
+    // Re-saving identical rules keeps the sign-off; changing them clears it.
+    await put(rule(true));
+    expect(await readAcks()).toHaveLength(1);
+    await put(rule(false));
+    expect(await readAcks()).toHaveLength(0);
+  });
+
+  it('only children can acknowledge, and only once an agreement exists', async () => {
+    const parent = await createParentWithFamily(cleanup, 'ack-p2');
+    const child = await addChildAndLogin(cleanup, parent, 'ack-c2');
+    expect((await api.post('/api/family/agreement/acknowledge').set(auth(parent.token))).status).toBe(403);
+    expect((await api.post('/api/family/agreement/acknowledge').set(auth(child.token))).status).toBe(404);
+  });
+});
+
 describe('family: agreement access', () => {
   it("a child can read the family agreement (previously always null for children)", async () => {
     const parent = await createParentWithFamily(cleanup, 'fam-p3');

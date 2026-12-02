@@ -616,6 +616,7 @@ router.get('/family/agreement', async (req: AuthRequest, res, next) => {
         rules: agr.rules,
         customRules: agr.custom_rules,
         signedAt: agr.signed_at,
+        acknowledgements: agr.acknowledgements,
       },
     });
   } catch (err) {
@@ -644,6 +645,17 @@ router.put('/family/agreement', requireParent, async (req: AuthRequest, res, nex
       return;
     }
 
+    // Children agreed to specific rules: changing the rules clears their sign-offs.
+    const [existing] = await db
+      .select({ rules: familyAgreementsTable.rules, custom: familyAgreementsTable.custom_rules })
+      .from(familyAgreementsTable)
+      .where(eq(familyAgreementsTable.family_id, familyId))
+      .limit(1);
+    const changed =
+      !existing ||
+      JSON.stringify(existing.rules) !== JSON.stringify(rules ?? []) ||
+      JSON.stringify(existing.custom) !== JSON.stringify(customRules ?? []);
+
     await db
       .insert(familyAgreementsTable)
       .values({
@@ -660,6 +672,7 @@ router.put('/family/agreement', requireParent, async (req: AuthRequest, res, nex
           rules: rules ?? [],
           custom_rules: customRules ?? [],
           signed_at: signedAt ?? null,
+          ...(changed ? { acknowledgements: [] } : {}),
           updated_at: new Date(),
         },
       });
@@ -676,6 +689,42 @@ router.put('/family/agreement', requireParent, async (req: AuthRequest, res, nex
     });
 
     res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/family/agreement/acknowledge — a child agrees to the family's current rules.
+router.post('/family/agreement/acknowledge', async (req: AuthRequest, res, next) => {
+  try {
+    if (req.role !== 'child' || !req.familyId) {
+      res.status(403).json({ error: 'Child account required' });
+      return;
+    }
+    const [agr] = await db
+      .select()
+      .from(familyAgreementsTable)
+      .where(eq(familyAgreementsTable.family_id, req.familyId))
+      .limit(1);
+    if (!agr) {
+      res.status(404).json({ error: 'Your family has not made an agreement yet' });
+      return;
+    }
+    const [me] = await db
+      .select({ name: profilesTable.full_name })
+      .from(profilesTable)
+      .where(eq(profilesTable.id, req.userId!))
+      .limit(1);
+
+    const acknowledgements = [
+      ...agr.acknowledgements.filter((a) => a.childId !== req.userId),
+      { childId: req.userId!, name: me?.name ?? 'Child', signedAt: new Date().toISOString() },
+    ];
+    await db
+      .update(familyAgreementsTable)
+      .set({ acknowledgements })
+      .where(eq(familyAgreementsTable.id, agr.id));
+    res.json({ acknowledgements });
   } catch (err) {
     next(err);
   }
