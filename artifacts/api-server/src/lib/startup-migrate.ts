@@ -27,6 +27,7 @@ export async function runStartupMigrations(): Promise<void> {
 
       `ALTER TABLE profiles ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT FALSE`,
       `ALTER TABLE profiles ADD COLUMN IF NOT EXISTS terms_accepted_at TIMESTAMP`,
+      `ALTER TABLE profiles ADD COLUMN IF NOT EXISTS alerts_read_at TIMESTAMP`,
 
       // ── families ────────────────────────────────────────────────────────────
       `ALTER TABLE families ADD COLUMN IF NOT EXISTS family_code TEXT`,
@@ -346,6 +347,17 @@ export async function runStartupMigrations(): Promise<void> {
        )`,
       `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS last_stripe_event_at TIMESTAMP`,
       `CREATE INDEX IF NOT EXISTS subscriptions_customer_idx ON subscriptions(stripe_customer_id)`,
+
+      // ── parent_alerts ──────────────────────────────────────────────────────────
+      `CREATE TABLE IF NOT EXISTS parent_alerts (
+         id TEXT PRIMARY KEY,
+         family_id TEXT NOT NULL REFERENCES families(id) ON DELETE CASCADE,
+         title TEXT NOT NULL,
+         body TEXT NOT NULL,
+         url TEXT,
+         created_at TIMESTAMP NOT NULL DEFAULT NOW()
+       )`,
+      `CREATE INDEX IF NOT EXISTS parent_alerts_family_created_idx ON parent_alerts(family_id, created_at)`,
 
       // ── screen_share_requests ──────────────────────────────────────────────────
       `CREATE TABLE IF NOT EXISTS screen_share_requests (

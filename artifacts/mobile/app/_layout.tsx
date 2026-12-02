@@ -95,6 +95,7 @@ function RootLayoutNav() {
         <Stack.Screen name="course/[id]" options={{ headerShown: false, animation: slide }} />
         <Stack.Screen name="lesson/[id]" options={{ headerShown: false, animation: slide }} />
         <Stack.Screen name="quiz/[id]" options={{ headerShown: false, animation: slide }} />
+        <Stack.Screen name="alerts" options={{ headerShown: false, animation: slide }} />
         <Stack.Screen name="child/[id]" options={{ headerShown: false, animation: slide }} />
         <Stack.Screen name="screen-share/[id]" options={{ headerShown: false, animation: slide, gestureEnabled: false }} />
         <Stack.Screen name="agreement" options={{ headerShown: false, animation: slide }} />

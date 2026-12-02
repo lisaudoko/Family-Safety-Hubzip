@@ -19,6 +19,7 @@ _Derived from the code on 2026-11-26 (`lib/db/src/schema/index.ts`, `artifacts/m
 | Subscription status, Stripe customer ID | Family | Billing | `subscriptions`, `profiles.subscription_tier` | |
 | Coach message count per month | Family | Free-tier quota | `coach_usage` | **Message text is not stored on our server** |
 | Screen-view request records (who asked, when, accepted/declined/ended) | Family | Consent record and audit | `screen_share_requests` | Deleted after 12 months. **The screen video itself is never stored** |
+| Parent alert inbox (title and text of each alert, which can include a child's first name, device name and course title) | Family | Shows parents past alerts in the app | `parent_alerts` | Deleted after 12 months |
 | Push token (parents who turn alerts on) | Parent device | Sending family alerts | `devices.push_token` | Removed on logout, when a child signs in on that phone, when alerts are turned off, or when the OS reports the app uninstalled |
 
 ## Kept only on the device

@@ -12,6 +12,7 @@ import notificationsRouter from "./notifications.js";
 import adminRouter from "./admin.js";
 import jobsRouter from "./jobs.js";
 import screenShareRouter from "./screenShare.js";
+import alertsRouter from "./alerts.js";
 
 const router: IRouter = Router();
 
@@ -42,6 +43,7 @@ router.use(analyticsRouter);
 // Must stay before dashboardRouter (blanket requireParent): children call
 // screen-share routes to accept/decline/end.
 router.use(screenShareRouter);
+router.use(alertsRouter);
 router.use(adminRouter);
 router.use(dashboardRouter);
 router.use(notificationsRouter);

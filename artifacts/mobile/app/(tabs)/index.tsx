@@ -1,6 +1,6 @@
-import { router, useFocusEffect } from "expo-router";
+import { router, useFocusEffect, type Href } from "expo-router";
 import React, { useCallback, useRef } from "react";
-import { Platform, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { Platform, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 
@@ -15,6 +15,8 @@ import { Avatar, Body, Card, H1, SectionHeader, Small } from "@/components/primi
 import { useColors } from "@/hooks/useColors";
 import { useCurriculum } from "@/hooks/useCurriculum";
 import { greeting } from "@/lib/greeting";
+import { FamilySnapshot } from "@/components/FamilySnapshot";
+import { useAlertsUnread } from "@/hooks/useAlertsUnread";
 import { useWeeklyTips } from "@/hooks/useWeeklyTips";
 import { spacing } from "@/constants/spacing";
 
@@ -28,6 +30,9 @@ export default function DashboardScreen() {
   const { courses: COURSES } = useCurriculum();
   const { tips: WEEKLY_TIPS } = useWeeklyTips();
   const [refreshing, setRefreshing] = React.useState(false);
+  const [refreshSignal, setRefreshSignal] = React.useState(0);
+  const isParent = user?.role === "parent";
+  const unreadAlerts = useAlertsUnread(isParent);
   const scrollRef = useRef<ScrollView>(null);
 
   useFocusEffect(
@@ -56,6 +61,7 @@ export default function DashboardScreen() {
     setRefreshing(true);
     try {
       await Promise.all([refreshUser(), refreshFamily()]);
+      setRefreshSignal((n) => n + 1);
     } finally {
       setRefreshing(false);
     }
@@ -84,8 +90,29 @@ export default function DashboardScreen() {
           <H1 style={{ marginTop: 2 }}>{user?.name ?? "Parent"}</H1>
           {family && <Body color={colors.primary} style={{ marginTop: 2 }}>{family.name}</Body>}
         </View>
-        <Avatar initial={user?.name?.[0] ?? "P"} onPress={() => router.push("/(tabs)/profile")} />
+        <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+          {isParent && (
+            <TouchableOpacity
+              onPress={() => router.push("/alerts" as Href)}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityRole="button"
+              accessibilityLabel={unreadAlerts > 0 ? `Alerts, ${unreadAlerts} unread` : "Alerts"}
+            >
+              <Feather name="bell" size={22} color={colors.foreground} />
+              {unreadAlerts > 0 && (
+                <View style={[styles.bellBadge, { backgroundColor: colors.destructive }]}>
+                  <Small color="#fff" style={{ fontSize: 10, lineHeight: 12 }}>
+                    {unreadAlerts > 9 ? "9+" : String(unreadAlerts)}
+                  </Small>
+                </View>
+              )}
+            </TouchableOpacity>
+          )}
+          <Avatar initial={user?.name?.[0] ?? "P"} onPress={() => router.push("/(tabs)/profile")} />
+        </View>
       </View>
+
+      {isParent && <FamilySnapshot refreshSignal={refreshSignal} />}
 
       <View style={styles.statsRow}>
         {stats.map(stat => (
@@ -161,6 +188,7 @@ export default function DashboardScreen() {
 const styles = StyleSheet.create({
   content: { paddingHorizontal: spacing.xl, gap: spacing.xxl },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
+  bellBadge: { position: "absolute", top: -6, right: -8, minWidth: 16, height: 16, borderRadius: 8, alignItems: "center", justifyContent: "center", paddingHorizontal: 3 },
   statsRow: { flexDirection: "row", gap: spacing.md },
   statCard: { flex: 1, alignItems: "center", gap: spacing.xs },
   statValue: { marginTop: 0 },

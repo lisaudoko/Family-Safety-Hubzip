@@ -5,6 +5,7 @@ import {
   db,
   deviceEventsTable,
   emailVerificationCodesTable,
+  parentAlertsTable,
   passwordResetCodesTable,
   screenShareRequestsTable,
   sessionsTable,
@@ -77,6 +78,10 @@ export async function runRetentionCleanup(now: Date = new Date()): Promise<Recor
       .delete(screenShareRequestsTable)
       .where(lt(screenShareRequestsTable.created_at, activityCutoff))
       .returning({ id: screenShareRequestsTable.id }),
+  );
+  await count(
+    'parentAlerts',
+    db.delete(parentAlertsTable).where(lt(parentAlertsTable.created_at, activityCutoff)).returning({ id: parentAlertsTable.id }),
   );
   await count('sessions', db.delete(sessionsTable).where(lt(sessionsTable.expires_at, now)).returning({ token: sessionsTable.token }));
   await count(

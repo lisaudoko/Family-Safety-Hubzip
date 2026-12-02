@@ -16,6 +16,8 @@ export const profilesTable = pgTable(
     has_completed_onboarding: boolean('has_completed_onboarding').notNull().default(false),
     // When the parent ticked "I agree to the Terms of Use and Privacy Policy" at sign-up.
     terms_accepted_at: timestamp('terms_accepted_at'),
+    // Parents: alerts created after this are "unread" in the in-app inbox.
+    alerts_read_at: timestamp('alerts_read_at'),
     email_verified: boolean('email_verified').notNull().default(false),
     created_at: timestamp('created_at').notNull().defaultNow(),
     updated_at: timestamp('updated_at').notNull().defaultNow(),
@@ -800,6 +802,25 @@ export const insertSubscriptionSchema = createInsertSchema(subscriptionsTable).o
 export const selectSubscriptionSchema = createSelectSchema(subscriptionsTable);
 export type InsertSubscription = z.infer<typeof insertSubscriptionSchema>;
 export type Subscription = typeof subscriptionsTable.$inferSelect;
+
+// ── parent_alerts ───────────────────────────────────────────────────────────────
+// In-app inbox of the alerts parents also get as push notifications (Screen Time
+// turned off, device inactive, milestones, weekly summary, screen-view replies).
+export const parentAlertsTable = pgTable(
+  'parent_alerts',
+  {
+    id: text('id').primaryKey(),
+    family_id: text('family_id')
+      .notNull()
+      .references(() => familiesTable.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    // In-app route the alert points to, e.g. "/child/<id>".
+    url: text('url'),
+    created_at: timestamp('created_at').notNull().defaultNow(),
+  },
+  (t) => [index('parent_alerts_family_created_idx').on(t.family_id, t.created_at)],
+);
 
 // ── screen_share_requests ───────────────────────────────────────────────────────
 // Consent-based live screen viewing: a parent requests, the child accepts or

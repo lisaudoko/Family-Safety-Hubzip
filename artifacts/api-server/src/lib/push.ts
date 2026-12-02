@@ -1,5 +1,6 @@
 import { and, eq, inArray, isNotNull } from 'drizzle-orm';
-import { db, devicesTable, profilesTable } from '@workspace/db';
+import { randomUUID } from 'crypto';
+import { db, devicesTable, parentAlertsTable, profilesTable } from '@workspace/db';
 import { logger } from './logger.js';
 
 const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
@@ -33,6 +34,19 @@ export function cleanText(value: unknown, max = 80): string {
  * break the request or job that triggered them. Returns how many were accepted.
  */
 export async function notifyParents(familyId: string, message: PushMessage): Promise<number> {
+  // Every parent alert also lands in the in-app inbox, whether or not any
+  // parent has push turned on. Best-effort: a failure must not stop the push.
+  try {
+    await db.insert(parentAlertsTable).values({
+      id: randomUUID(),
+      family_id: familyId,
+      title: message.title,
+      body: message.body,
+      url: message.url ?? null,
+    });
+  } catch (err) {
+    logger.error({ err, familyId }, 'failed to record parent alert');
+  }
   try {
     const rows = await db
       .select({ deviceId: devicesTable.id, token: devicesTable.push_token })

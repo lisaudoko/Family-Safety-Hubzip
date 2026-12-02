@@ -1009,3 +1009,23 @@ export async function apiGetScreenShareViewerToken(id: string): Promise<{ reques
 export async function apiEndScreenShare(id: string): Promise<{ request: ApiScreenShareRequest }> {
   return apiFetch(`/screen-share/requests/${encodeURIComponent(id)}/end`, { method: "POST" });
 }
+
+// ── Parent alert inbox ──────────────────────────────────────────────────────
+
+export interface ApiParentAlert {
+  id: string;
+  title: string;
+  body: string;
+  /** In-app route the alert points to, e.g. "/child/<id>". */
+  url: string | null;
+  createdAt: string;
+  unread: boolean;
+}
+
+export async function apiGetAlerts(): Promise<{ alerts: ApiParentAlert[]; unreadCount: number }> {
+  return apiFetch("/alerts");
+}
+
+export async function apiMarkAlertsRead(): Promise<void> {
+  await apiFetch("/alerts/read", { method: "POST" });
+}
