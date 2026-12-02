@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import React, { useState } from "react";
-import { Alert, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Alert, ScrollView, Share, StyleSheet, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -10,6 +10,8 @@ import { useFamily } from "@/context/FamilyContext";
 import { useColors } from "@/hooks/useColors";
 import { AGE_BANDS, AgeBand } from "@/data/seed";
 import { useHaptics } from "@/lib/haptics";
+import { apiGetFamily, ApiError } from "@/lib/apiClient";
+import { kidLoginInstructions } from "@/lib/shareText";
 import { Body, Button, Card, Caption, H1, Label, SegmentedControl, TextField } from "@/components/primitives";
 import { spacing } from "@/constants/spacing";
 import { radius } from "@/constants/radius";
@@ -27,6 +29,11 @@ export default function OnboardingScreen() {
   const [familyName, setFamilyName] = useState("");
   const [children, setChildren] = useState<{ name: string; ageBand: AgeBand }[]>([{ name: "", ageBand: "10-13" }]);
   const [loading, setLoading] = useState(false);
+  // Filled in at the end: each child with their login PIN, and the family code.
+  const [created, setCreated] = useState<{ name: string; pin?: string; error?: string }[]>([]);
+  const [familyCode, setFamilyCode] = useState<string | null>(null);
+  // Free accounts include one child profile; Premium allows up to six.
+  const maxChildren = user?.isPremium ? 6 : 1;
 
   const handleFamilyNext = () => {
     if (!familyName.trim()) { Alert.alert("Family Name", "Please enter a name for your family."); return; }
@@ -34,7 +41,7 @@ export default function OnboardingScreen() {
   };
 
   const handleAddChild = () => {
-    if (children.length >= 6) return;
+    if (children.length >= maxChildren) return;
     setChildren([...children, { name: "", ageBand: "10-13" }]);
   };
 
@@ -61,13 +68,26 @@ export default function OnboardingScreen() {
     try {
       setLoading(true);
       await initFamily(familyName.trim(), familyId, user.id);
-      for (const child of namedChildren) {
-        await addChild(child.name.trim(), child.ageBand, familyId);
+      const results: { name: string; pin?: string; error?: string }[] = [];
+      for (const child of namedChildren.slice(0, maxChildren)) {
+        try {
+          const pin = await addChild(child.name.trim(), child.ageBand, familyId);
+          results.push({ name: child.name.trim(), pin });
+        } catch (e) {
+          // One child failing (e.g. a plan limit) must not undo the others.
+          results.push({ name: child.name.trim(), error: e instanceof ApiError ? e.message : "Couldn't add this child." });
+        }
       }
       await completeOnboarding();
+      try {
+        const { family } = await apiGetFamily();
+        setFamilyCode(family?.familyCode ?? null);
+      } catch {
+        // offline: the code appears on the Family tab once synced
+      }
+      setCreated(results);
       await haptics.notify(Haptics.NotificationFeedbackType.Success);
       setStep("done");
-      setTimeout(() => router.replace("/(tabs)"), 1400);
     } catch (err: any) {
       console.error("[onboarding] handleFinish error:", err?.message || err);
       Alert.alert("Error", err?.message || "Something went wrong. Please try again.");
@@ -154,11 +174,16 @@ export default function OnboardingScreen() {
                 <SegmentedControl segments={ageBandSegments} value={child.ageBand} onChange={(v) => handleAgeBand(index, v)} />
               </Card>
             ))}
-            {children.length < 6 && (
+            {children.length < maxChildren && (
               <TouchableOpacity style={[styles.addChildBtn, { borderColor: colors.border }]} onPress={handleAddChild}>
                 <Feather name="plus" size={16} color={colors.primary} />
                 <Caption color={colors.primary}>Add another child</Caption>
               </TouchableOpacity>
+            )}
+            {maxChildren === 1 && (
+              <Caption color={colors.mutedForeground}>
+                Free accounts include 1 child profile. You can add up to 6 with Premium.
+              </Caption>
             )}
           </View>
 
@@ -178,6 +203,53 @@ export default function OnboardingScreen() {
           <Body color={colors.mutedForeground} style={styles.doneDesc}>
             Welcome to Digital Village. Your family&apos;s safety journey starts now.
           </Body>
+
+          {created.length > 0 && (
+            <Card variant="outline" style={styles.loginCard}>
+              <H1 style={styles.loginTitle}>How your kids sign in</H1>
+              <Body color={colors.mutedForeground}>
+                On their own device they tap Kid Login and enter the family code and their PIN.
+              </Body>
+              {familyCode && (
+                <View style={styles.loginRow}>
+                  <Caption color={colors.mutedForeground}>Family code</Caption>
+                  <H1 style={styles.codeText}>{familyCode}</H1>
+                </View>
+              )}
+              {created.map((c) => (
+                <View key={c.name} style={styles.loginRow}>
+                  <Body color={colors.foreground}>{c.name}</Body>
+                  {c.pin ? (
+                    <H1 style={styles.codeText}>{c.pin}</H1>
+                  ) : (
+                    <Caption color={c.error ? colors.destructive : colors.mutedForeground}>
+                      {c.error ?? "PIN will appear once you're online. Set one from their page."}
+                    </Caption>
+                  )}
+                </View>
+              ))}
+              <Caption color={colors.mutedForeground}>
+                Write these down or share them now. You can change a PIN any time from a child&apos;s page.
+              </Caption>
+              {created.some((c) => c.pin) && (
+                <Button
+                  title="Share sign-in details"
+                  variant="secondary"
+                  icon="share"
+                  onPress={() =>
+                    void Share.share({
+                      message: kidLoginInstructions(
+                        familyCode,
+                        created.filter((c) => c.pin).map((c) => ({ name: c.name, pin: c.pin! })),
+                      ),
+                    })
+                  }
+                />
+              )}
+            </Card>
+          )}
+
+          <Button title="Continue to Digital Village" onPress={() => router.replace("/(tabs)")} />
         </View>
       )}
     </ScrollView>
@@ -211,4 +283,8 @@ const styles = StyleSheet.create({
   doneIcon: { width: 100, height: 100, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
   doneTitle: { textAlign: "center" },
   doneDesc: { textAlign: "center" },
+  loginCard: { alignSelf: "stretch", gap: spacing.md },
+  loginTitle: { fontSize: 20 },
+  loginRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.md },
+  codeText: { fontSize: 22, letterSpacing: 3 },
 });

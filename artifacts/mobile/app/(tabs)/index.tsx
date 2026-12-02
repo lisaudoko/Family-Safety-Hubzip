@@ -14,6 +14,7 @@ import TipCard from "@/components/TipCard";
 import { Avatar, Body, Card, H1, SectionHeader, Small } from "@/components/primitives";
 import { useColors } from "@/hooks/useColors";
 import { useCurriculum } from "@/hooks/useCurriculum";
+import { greeting } from "@/lib/greeting";
 import { useWeeklyTips } from "@/hooks/useWeeklyTips";
 import { spacing } from "@/constants/spacing";
 
@@ -22,8 +23,8 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 export default function DashboardScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { user } = useAuth();
-  const { family, progress } = useFamily();
+  const { user, refreshUser } = useAuth();
+  const { family, progress, refreshFamily } = useFamily();
   const { courses: COURSES } = useCurriculum();
   const { tips: WEEKLY_TIPS } = useWeeklyTips();
   const [refreshing, setRefreshing] = React.useState(false);
@@ -53,7 +54,11 @@ export default function DashboardScreen() {
 
   const onRefresh = async () => {
     setRefreshing(true);
-    setTimeout(() => setRefreshing(false), 800);
+    try {
+      await Promise.all([refreshUser(), refreshFamily()]);
+    } finally {
+      setRefreshing(false);
+    }
   };
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
@@ -75,7 +80,7 @@ export default function DashboardScreen() {
     >
       <View style={styles.header}>
         <View>
-          <Small color={colors.mutedForeground}>Good morning,</Small>
+          <Small color={colors.mutedForeground}>{greeting()},</Small>
           <H1 style={{ marginTop: 2 }}>{user?.name ?? "Parent"}</H1>
           {family && <Body color={colors.primary} style={{ marginTop: 2 }}>{family.name}</Body>}
         </View>

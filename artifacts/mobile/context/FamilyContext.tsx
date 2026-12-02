@@ -4,6 +4,7 @@ import { AgeBand, CHALLENGES, type Course } from "@/data/seed";
 import { useAuth } from "@/context/AuthContext";
 import { useCurriculum } from "@/hooks/useCurriculum";
 import {
+  ApiError,
   apiAddChild,
   apiDeleteChild,
   apiGetAgreement,
@@ -81,6 +82,8 @@ interface FamilyContextType {
   isLoading: boolean;
   initFamily: (name: string, familyId: string, parentId: string) => Promise<void>;
   addChild: (name: string, ageBand: AgeBand, familyId: string) => Promise<string | undefined>;
+  /** Reload the family and progress from the server (pull-to-refresh). */
+  refreshFamily: () => Promise<void>;
   removeChild: (childId: string) => Promise<void>;
   updateChild: (childId: string, updates: Partial<Child> & { pin?: string }) => Promise<void>;
   setChildPin: (childId: string, pin: string) => Promise<void>;
@@ -387,13 +390,24 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
       try {
         const res = await apiAddChild(child.id, familyId, child.name, child.ageBand);
         pin = res.pin;
-      } catch {
-        // best-effort
+      } catch (err) {
+        // Offline or a server fault: keep the local child and sync later. But
+        // if the server refused (e.g. the free plan's one-child limit), undo the
+        // local add so the app never shows a child the server doesn't have.
+        if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
+          if (fam) await saveFamily(fam);
+          throw err;
+        }
       }
     }
     await awardBadgesMerged(["b14"]);
     return pin;
   }, [user?.id, progress]);
+
+  const refreshFamily = useCallback(async () => {
+    // Offline (local_*) accounts have no server copy to reload.
+    if (user?.id && !user.id.startsWith("local_")) await loadFromServer(user.id);
+  }, [user?.id]);
 
   const removeChild = useCallback(async (childId: string) => {
     const fam = familyRef.current;
@@ -565,6 +579,7 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
         isLoading,
         initFamily,
         addChild,
+        refreshFamily,
         removeChild,
         updateChild,
         setChildPin,

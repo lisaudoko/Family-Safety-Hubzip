@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from "expo-router";
 import React, { useCallback, useRef, useState } from "react";
-import { Alert, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Alert, Platform, ScrollView, Share, StyleSheet, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -13,6 +13,8 @@ import { MonitoringPanel } from "@/components/MonitoringPanel";
 import { Badge, Body, Button, Card, Caption, H1, H2, SectionHeader, SegmentedControl, TextField } from "@/components/primitives";
 import { useColors } from "@/hooks/useColors";
 import { useHaptics } from "@/lib/haptics";
+import { ApiError } from "@/lib/apiClient";
+import { familyCodeMessage, kidLoginInstructions } from "@/lib/shareText";
 import { spacing } from "@/constants/spacing";
 import { radius } from "@/constants/radius";
 
@@ -54,11 +56,24 @@ export default function FamilyScreen() {
         Alert.alert(
           "Login PIN Created",
           `${name} can log in on their own device with the family code${family?.familyCode ? ` (${family.familyCode})` : ""} and this PIN: ${pin}\n\nYou can change it anytime from ${name}'s profile.`,
+          [
+            { text: "Share", onPress: () => void Share.share({ message: kidLoginInstructions(family?.familyCode, [{ name, pin }]) }) },
+            { text: "OK", style: "cancel" },
+          ],
         );
       }
     } catch (e: any) {
       console.error("[family] addChild error:", e?.message || e);
-      Alert.alert("Error", "Failed to add child. Please try again.");
+      if (e instanceof ApiError && e.status === 403 && /premium/i.test(e.message)) {
+        Alert.alert("Premium needed", e.message, [
+          { text: "See Premium", onPress: () => router.push("/subscription") },
+          { text: "Not now", style: "cancel" },
+        ]);
+      } else if (e instanceof ApiError) {
+        Alert.alert("Couldn't add child", e.message);
+      } else {
+        Alert.alert("Error", "Failed to add child. Please try again.");
+      }
     }
   };
 
@@ -86,7 +101,14 @@ export default function FamilyScreen() {
             <Caption color={colors.mutedForeground} style={styles.codeLabel}>FAMILY CODE</Caption>
             <H2 style={styles.codeValue}>{family.familyCode}</H2>
           </View>
-          <Caption color={colors.mutedForeground} style={styles.codeHint}>Share with your kids so they can log in</Caption>
+          <Button
+            title="Share"
+            variant="secondary"
+            size="sm"
+            fullWidth={false}
+            icon="share"
+            onPress={() => void Share.share({ message: familyCodeMessage(family.familyCode) })}
+          />
         </Card>
       )}
 

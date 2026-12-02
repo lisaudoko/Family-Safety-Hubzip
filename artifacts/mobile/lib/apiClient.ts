@@ -42,6 +42,16 @@ export async function clearToken(): Promise<void> {
 
 // ── Core fetch wrapper ──────────────────────────────────────────────────────
 
+/** An error response from the server. `status` lets callers tell "the server said no" (4xx) from being offline. */
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
 async function apiFetch<T = unknown>(
   path: string,
   options: RequestInit = {},
@@ -64,7 +74,7 @@ async function apiFetch<T = unknown>(
     } catch {
       // ignore
     }
-    throw new Error(message);
+    throw new ApiError(message, res.status);
   }
 
   return res.json() as Promise<T>;
