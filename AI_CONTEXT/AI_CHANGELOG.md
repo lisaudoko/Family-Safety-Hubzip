@@ -2,6 +2,10 @@
 
 _Append newest entries at the top. Format: date, what, why, files, future considerations._
 
+## 2026-12-09 — Rate limit on family-code lookups
+
+- `GET /api/auth/family-by-code/:code` now has `familyCodeLookupLimiter`: 10 unknown-code lookups per 15 minutes per IP (successful lookups don't count, so a classroom isn't blocked). New `test/family-code-limiter.test.ts`. Mobile shows its existing "Family Not Found" alert on 429; a clearer message for 429 is a possible polish item.
+
 ## 2026-12-09 — Kid-login list shows first names only
 
 - `GET /api/auth/family-by-code/:code` (public) returns each child's first name only (`publicChildLabels`); kids sharing a first name get a last initial ("Ava J."). Child ids are still returned (needed to sign in). New test in `auth-flows.test.ts`. The route still has no rate limiter (see NEXT_TASK).

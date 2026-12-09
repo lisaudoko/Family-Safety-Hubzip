@@ -53,6 +53,18 @@ function failedAuthLimiter(identifier: (req: AuthRequest) => string) {
 const loginLimiter = failedAuthLimiter((req) => String(req.body?.email ?? '').trim());
 const childLoginLimiter = failedAuthLimiter((req) => String(req.body?.childId ?? '').trim());
 const resetLimiter = failedAuthLimiter((req) => String(req.body?.email ?? '').trim());
+// Kid-login code lookups are public. Only misses (unknown code) count, per IP, so
+// guessing family codes is capped while a classroom of kids typing valid codes
+// from one network is never blocked.
+const familyCodeLookupLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many attempts. Please try again later.' },
+  keyGenerator: (req: AuthRequest) => ipKeyGenerator(req.ip ?? 'unknown'),
+});
 const forgotLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   limit: 5,
@@ -284,7 +296,7 @@ export function publicChildLabels(names: string[]): string[] {
 // GET /api/auth/family-by-code/:code
 // Public lookup used by the child-login screen: given the family's join
 // code, list the children a kid can pick from (no PINs or parent details).
-router.get('/auth/family-by-code/:code', async (req, res, next) => {
+router.get('/auth/family-by-code/:code', familyCodeLookupLimiter, async (req, res, next) => {
   try {
     const code = String(req.params.code).trim().toUpperCase();
     if (!code) {

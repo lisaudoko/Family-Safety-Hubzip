@@ -11,7 +11,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useFamily } from "@/context/FamilyContext";
 import { useColors } from "@/hooks/useColors";
 import { useHaptics } from "@/lib/haptics";
-import { apiGetFamilyByCode, type ApiFamilyByCodeChild } from "@/lib/apiClient";
+import { apiGetFamilyByCode, ApiError, type ApiFamilyByCodeChild } from "@/lib/apiClient";
 import { Body, Button, Card, Display, TextField } from "@/components/primitives";
 import { spacing } from "@/constants/spacing";
 import { radius } from "@/constants/radius";
@@ -51,7 +51,11 @@ export default function ChildLoginScreen() {
       setChildren(kids);
       setStep("child");
     } catch (err: any) {
-      Alert.alert("Family Not Found", "Double check the code with your parent and try again.");
+      if (err instanceof ApiError && err.status === 429) {
+        Alert.alert("Too Many Tries", "Wait a few minutes, then ask your parent to check the code.");
+      } else {
+        Alert.alert("Family Not Found", "Double check the code with your parent and try again.");
+      }
     } finally {
       setLoading(false);
     }
