@@ -27,21 +27,24 @@ export function useCurriculum(): CurriculumState {
   const [state, setState] = useState<CurriculumState>(
     cachedState ?? { courses: [], badges: [], isLoading: true },
   );
-  const loadedRef = useRef(false);
+  // Reload whenever the signed-in user changes. These hooks are also used by
+  // providers that mount before sign-in, so "load once" would leave them empty.
+  const loadedForRef = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
-    if (loadedRef.current) return;
-    loadedRef.current = true;
+    const key = isAuthenticated && user?.id ? user.id : null;
+    if (loadedForRef.current === key) return;
+    loadedForRef.current = key;
 
     (async () => {
       // Offline-only accounts have no server to ask until they sync.
       if (!isAuthenticated || !user?.id || user.id.startsWith("local_")) {
         const next = { courses: [], badges: [], isLoading: false };
-        cachedState = next;
         setState(next);
         return;
       }
 
+      setState((s) => ({ ...s, isLoading: true }));
       try {
         const cached = await AsyncStorage.getItem(CACHE_KEY);
         if (cached) {

@@ -2,6 +2,10 @@
 
 _Append newest entries at the top. Format: date, what, why, files, future considerations._
 
+## 2026-12-09 — Content hooks reload when the user changes (regression fix)
+
+- `useCurriculum`, `useWeeklyTips` and `useContent` loaded once per mounted instance. `FamilyProvider` mounts before sign-in, so after `seed.ts` was removed it stayed on an empty course list (course-completion badges, challenge titles in alerts). They now reload whenever the signed-in user id changes (including an offline account syncing to a real id), show loading while fetching, and the signed-out/offline branch no longer overwrites the shared cache. Docs sweep: stale `seed.ts` references removed; new tables and endpoints documented; launch checklist notes the server changes not yet run on Replit.
+
 ## 2026-12-09 — seed.ts retired: all content now comes from the API
 
 - **Server**: new tables `challenges`, `assessments`, `assessment_questions`, `agreement_rules` (startup migration + Drizzle schema); `GET /api/content` (any signed-in user) returns challenges, assessments with questions and agreement rules; `lib/content-seed.ts` inserts the initial rows from `src/data/content-data.ts` on server start only when the tables are empty (never overwrites edits). Tests: `test/content.test.ts`. **Run on Replit; not run locally.**
