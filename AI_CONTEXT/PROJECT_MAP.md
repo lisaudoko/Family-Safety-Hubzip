@@ -18,7 +18,7 @@ pnpm monorepo. Three top-level areas: `artifacts/` (apps), `lib/` (shared packag
 | All API call wrappers + token handling | `lib/apiClient.ts` |
 | Offline account sync | `lib/localAccountSync.ts` |
 | Device sync helpers | `lib/deviceSync.ts` |
-| Static content seed (courses/quizzes/etc.) | `data/seed.ts` |
+| Content types / content hooks | `data/types.ts`; `hooks/useCurriculum.ts`, `useContent.ts`, `useWeeklyTips.ts` (content itself comes from the API) |
 | Theme tokens / hook | `constants/colors.ts`, `hooks/useColors.ts` |
 | Shared UI components | `components/UI.tsx` |
 

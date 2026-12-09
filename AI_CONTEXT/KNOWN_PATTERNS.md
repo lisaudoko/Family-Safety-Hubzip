@@ -51,5 +51,5 @@ The spec currently covers only `/healthz` and `/coach/chat`; most routes are han
 
 - Express 5: `String(req.params.x)` before drizzle `eq()`.
 - `pnpm --filter @workspace/<pkg> add <dep>` for installs (never workspace-root installers).
-- Assessment categories in seed.ts must match maps in assess screen.
+- Assessment categories in the `assessment_questions` table must match maps in assess screen.
 - curl via `localhost:80/api/...`, never the raw port.

@@ -81,8 +81,8 @@ Understand the existing architecture before making changes. Do not duplicate exi
 
 ### Folder Organization
 - `artifacts/mobile/app/` — expo-router file-based screens; `(tabs)/` for main tabs.
-- `artifacts/mobile/context/` — React contexts; `lib/` — API + sync helpers; `data/seed.ts` — static content.
-- `artifacts/api-server/src/routes/` — one file per domain (auth, family, curriculum, devices, billing, analytics, dashboard, coach, notifications, health).
+- `artifacts/mobile/context/` — React contexts; `lib/` — API + sync helpers; `data/types.ts` — content types (content is served by the API).
+- `artifacts/api-server/src/routes/` — one file per domain (auth, family, curriculum, content, alerts, screenShare, devices, billing, analytics, dashboard, coach, notifications, health).
 - `lib/db/src/schema/index.ts` — single schema file with all tables + drizzle-zod schemas.
 
 ### API Conventions

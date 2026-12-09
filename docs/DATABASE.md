@@ -43,6 +43,15 @@ PostgreSQL (Replit) + Drizzle ORM. Schema source of truth: `lib/db/src/schema/in
 - **coach_usage** — `id` PK, `family_id` FK → families, `period` text, `message_count` int default 0; unique `(family_id, period)`.
 - **family_reports** — `id` PK, `family_id` FK → families, `period`, `summary_json` jsonb.
 
+### Alerts, content and screen viewing (added Nov–Dec 2026)
+- **parent_alerts** — `id` PK, `family_id` FK → families (cascade), `title`, `body`, `url` nullable, `created_at`; index `(family_id, created_at)`. In-app inbox for parent alerts (also sent as push). Deleted after 12 months by the retention job. `profiles.alerts_read_at` marks what a parent has read.
+- **family_agreements.acknowledgements** — jsonb `[{ childId, name, signedAt }]`: children who agreed to the current rules; cleared when a parent changes the rules.
+- **screen_share_requests** — live screen-view requests (parent → child, consent each time, 2-minute request expiry, 15-minute session). See `docs/SCREEN_MIRRORING_PLAN.md`.
+- **challenges** — `id` PK, `title`, `description`, `duration`, `icon_name`, `color`, `category`, `is_premium`, `steps` jsonb string[], `tips` jsonb string[], `success_criteria`, `sort_order`, `is_published`.
+- **assessments** / **assessment_questions** — self-assessments and their questions (`options` jsonb `[{ label, score }]`, `category`, `sort_order`); questions FK → assessments (cascade).
+- **agreement_rules** — suggested family-agreement rules: `category`, `rule`, `age_bands` jsonb, `sort_order`.
+- Content tables are seeded on server start when empty (`api-server/src/lib/content-seed.ts`); after that the database is the source of truth.
+
 ## Migrations
 
 Two mechanisms:

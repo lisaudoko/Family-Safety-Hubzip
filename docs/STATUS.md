@@ -24,7 +24,7 @@ _Last updated: 2026-07-08_
 
 ## Remaining Work 📋
 
-- Reconcile dual curriculum sources (DB vs `data/seed.ts`).
+- ~~Reconcile dual curriculum sources~~ — done 2026-12-09 (DB only).
 - Update/retire outdated `replit.md` feature inventory.
 - Expand test coverage (Vitest suite exists in `artifacts/api-server/test/` for devices/analytics/dashboard/notifications/cross-family; auth & family routes uncovered).
 - Fix known access-control gaps: session expiry not enforced in `requireAuth`; `PUT /family/agreement` and child CRUD lack family-ownership checks.

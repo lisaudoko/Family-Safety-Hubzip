@@ -8,7 +8,7 @@ _Triage of the product owner's launch checklist against the codebase, 2026-11-26
 - **You** — needs the product owner: a console, a dashboard, legal text, a device, or a decision.
 - **Decide** — a scope decision is needed before anything else happens.
 
-> **Automated tests: all 125 api-server tests pass on Replit (2026-11-30, incl. live screen viewing).** Nothing has been run on a physical iPhone or Android device yet. Re-run `pnpm --filter @workspace/api-server run test` on Replit after server changes (Vitest can't run on the Windows dev machine).
+> **Automated tests: 125 api-server tests passed on Replit on 2026-11-30. Server changes since then (alerts inbox, agreement sign-off, add-child takeover fix, premium derivation, first-name lookup + rate limit, content tables) have NOT been run yet — run `pnpm --filter @workspace/api-server run test` on Replit.** Nothing has been run on a physical iPhone or Android device yet. Re-run `pnpm --filter @workspace/api-server run test` on Replit after server changes (Vitest can't run on the Windows dev machine).
 
 ## 1. Application functionality
 

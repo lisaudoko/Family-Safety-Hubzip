@@ -1,6 +1,6 @@
 # Education System
 
-## Content Inventory (snapshot of mobile `data/seed.ts`, 2026-07-08 — DB counts may differ; re-count before relying on these)
+## Content Inventory (snapshot of the retired mobile `data/seed.ts`, 2026-07-08 — DB counts may differ; re-count before relying on these)
 
 - **9 courses** (categories: Safety, Digital Wellbeing, Privacy, Security; levels from beginner)
 - **64 lessons** (text and structured `LessonSection` formats, with learning objectives, interactive activities, scenarios)
@@ -14,7 +14,7 @@
 
 Content exists in **two places**:
 1. **Database** — `courses`, `lessons`, `quizzes`, `quiz_questions`, `badges`, `weekly_tips` tables served via `/api/curriculum` and related endpoints. Premium lesson content is redacted server-side for free users.
-2. **Static seed** — `artifacts/mobile/data/seed.ts` (courses, lessons, quizzes, challenges, assessment questions, badges).
+2. **Removed 2026-12-09**: the bundled `artifacts/mobile/data/seed.ts`. Challenges, assessment questions and agreement rules are now DB tables served by `GET /api/content` (seeded from `api-server/src/data/content-data.ts` on first start).
 
 Consolidation is a pending decision; keep both in sync if editing content.
 

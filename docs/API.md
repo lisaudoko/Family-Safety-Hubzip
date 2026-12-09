@@ -14,7 +14,7 @@ Express 5 server (`artifacts/api-server`). All paths prefixed `/api`. An OpenAPI
 | --- | --- | --- | --- |
 | POST | `/api/auth/register` | none | Body: name, email, password. Creates parent profile + session. |
 | POST | `/api/auth/login` | none | Body: email, password. Returns token + profile. |
-| GET | `/api/auth/family-by-code/:code` | none | Public lookup: child names for a family code (child login step 1). |
+| GET | `/api/auth/family-by-code/:code` | none | Public lookup for kid login: child **first names** (last initial added only for duplicate first names) and ids. Rate limited: 10 unknown-code lookups / 15 min / IP. |
 | POST | `/api/auth/child-login` | none | Body: child ID + PIN. Returns child-scoped session. |
 | POST | `/api/auth/forgot-password` | none | Sends reset code email. |
 | POST | `/api/auth/reset-password` | none | Body: code + new password. |
@@ -48,6 +48,7 @@ Express 5 server (`artifacts/api-server`). All paths prefixed `/api`. An OpenAPI
 | Method | Path | Notes |
 | --- | --- | --- |
 | GET | `/api/curriculum` | Aggregate: courses, lessons, quizzes, badges. |
+| GET | `/api/content` | Aggregate: challenges, assessments (with questions), agreement rules. Any signed-in user. |
 | GET | `/api/courses` | Published courses, filterable. |
 | GET | `/api/courses/:courseId` | Course + lesson metadata. |
 | GET | `/api/lessons/:lessonId` | Lesson content; **premium content redacted for free users**. |
@@ -102,6 +103,30 @@ Express 5 server (`artifacts/api-server`). All paths prefixed `/api`. An OpenAPI
 | --- | --- | --- | --- |
 | POST | `/api/admin/support-sessions` | admin | Body: `{ code }`. Redeems a parent-minted support code for a new, 60-minute Bearer token scoped to that family; the resulting token satisfies `parent`-gated routes for that family only. |
 | POST | `/api/admin/support-sessions/:id/end` | admin | Ends the caller's own support session early; the associated token stops working immediately. |
+
+## Alerts (parent inbox)
+| Method | Path | Auth | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/alerts` | parent | Newest 50 family alerts `{ alerts: [{ id, title, body, url, createdAt, unread }], unreadCount }`. |
+| POST | `/api/alerts/read` | parent | Marks everything up to now as read for the caller. |
+
+## Family agreement
+| Method | Path | Auth | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/family/agreement` | auth | Includes `acknowledgements` (children who agreed). |
+| PUT | `/api/family/agreement` | parent | Clears `acknowledgements` when the rules change. |
+| POST | `/api/family/agreement/acknowledge` | child | The calling child agrees to the current rules (404 if no agreement yet). |
+
+## Live screen viewing (consent-based, LiveKit)
+| Method | Path | Auth | Notes |
+| --- | --- | --- | --- |
+| POST | `/api/screen-share/requests` | parent | Ask a child to share their screen (max 5 per child per hour). |
+| GET | `/api/screen-share/active` | auth | Open requests for the caller's family/child. |
+| GET | `/api/screen-share/requests/:id` | auth | One request. |
+| POST | `/api/screen-share/requests/:id/accept` | child | Child consents; returns a publish token. |
+| POST | `/api/screen-share/requests/:id/decline` | child | Child declines. |
+| POST | `/api/screen-share/requests/:id/viewer-token` | parent | Token to watch an accepted session. |
+| POST | `/api/screen-share/requests/:id/end` | auth | Either side ends the session. |
 
 ## Cross-cutting behavior
 

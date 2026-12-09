@@ -28,7 +28,7 @@ A shared reverse proxy routes traffic by path: `/api` → api-server. The Expo a
   - `context/AccessibilityContext.tsx` — theme mode, high contrast, reduce motion.
 - **Networking**: `lib/apiClient.ts` centralizes all HTTP calls; base URL from `EXPO_PUBLIC_DOMAIN` via `configureApiBase()`. TanStack Query + generated hooks available via `@workspace/api-client-react`.
 - **Background sync**: `lib/deviceSync.ts` (heartbeats, screen-time events), `lib/localAccountSync.ts` (offline-account migration on AppState foreground).
-- **Content**: `data/seed.ts` holds static courses/lessons/quizzes/challenges/assessment/badges; server also serves curriculum from DB (see Data Flow).
+- **Content**: served by the API (`/api/curriculum`, `/api/tips`, `/api/content`) and cached on the device by `hooks/useCurriculum.ts`, `useWeeklyTips.ts`, `useContent.ts`; shared types in `data/types.ts`. A brand-new account that has never been online shows "connect to load".
 - **UI**: `components/UI.tsx` shared atoms, `hooks/useColors.ts` + `constants/colors.ts` theming (light/dark/high-contrast variants), Inter fonts, Feather icons.
 
 ## Backend Architecture (artifacts/api-server)
@@ -52,6 +52,6 @@ Screen → Context → apiClient wrapper → /api route → auth middleware
 ```
 
 - **Offline-first**: mobile writes to AsyncStorage first (instant UI), then syncs to the server best-effort. On app init it loads local cache, then hydrates from the server. `local_` users skip server sync until migrated.
-- **Curriculum**: served from DB via `/api/curriculum`; static `data/seed.ts` also exists in the app (dual source — consolidation pending).
+- **Curriculum**: served from DB via `/api/curriculum` (single source; the bundled `data/seed.ts` was removed 2026-12-09). Challenges, assessments and agreement rules are DB tables served by `/api/content`.
 - **Devices**: app registers itself, sends heartbeats and events; parents consume aggregated analytics/dashboard endpoints.
 - **Billing**: parent → Stripe checkout/portal via API; Stripe webhook updates `subscriptions`; tier checks gate premium content, coach messages, and child limits.

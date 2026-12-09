@@ -136,7 +136,7 @@ _Note: auth is opaque UUID session tokens, not JWT. An `admin` role now exists, 
 
 The product owner's full store-launch checklist is triaged in `docs/LAUNCH_CHECKLIST.md` (source of truth for launch status). Decided 2026-11-26: Play audience = parents + children 6–17 (Families Policy; app-side changes done), retention = tiered (job built). AI Coach = parents only (done). Push notifications built (needs `eas init`, APNs/FCM credentials, and an hourly scheduler on autoscale).
 
-## Live screen mirroring (requested 2026-11-26, not started)
+## Live screen mirroring (requested 2026-11-26; code written, awaiting first device test)
 
 Product owner chose full in-app, consent-based live screen mirroring (parent requests, child accepts each time, live only, never recorded). Architecture review + plan: `docs/SCREEN_MIRRORING_PLAN.md` (~4-6 weeks; new `screen_share_requests` table, LiveKit-style SFU, iOS broadcast extension, Android MediaProjection). Decided: LiveKit Cloud, launch delayed until shipped, limits 2 min / 15 min / 5 per hour. Phases 1–3 code written 2026-11-26 (server, app + Android, iOS extension; policies updated). Next: LiveKit keys, ScreenBroadcast App ID, dev builds on real devices; decide iOS background keep-alive after first iPhone test. **Conflicts with current privacy policy, in-app privacy text, data inventory and the FaceTime/Meet tip, which all say we never see the child's screen; those must be rewritten before it ships.**
 

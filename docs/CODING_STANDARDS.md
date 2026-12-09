@@ -13,7 +13,7 @@
 - Monorepo: `artifacts/` (deployable apps), `lib/` (shared libraries), `scripts/` (utilities).
 - Workspace package names: `@workspace/<name>`. Each package declares its own dependencies (`catalog:` when pinned).
 - Artifacts never import from each other — shared code goes in a new `lib/*` package.
-- Mobile: screens in `app/` (expo-router), shared state in `context/`, HTTP + sync in `lib/`, static content in `data/seed.ts`, theming in `constants/` + `hooks/`.
+- Mobile: screens in `app/` (expo-router), shared state in `context/`, HTTP + sync in `lib/`, content types in `data/types.ts` (content comes from the API), theming in `constants/` + `hooks/`.
 - Server: one route file per domain in `src/routes/`, shared helpers in `src/lib/`.
 
 ## Component Patterns (mobile)

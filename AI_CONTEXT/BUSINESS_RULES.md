@@ -29,5 +29,5 @@
 
 1. **Onboarding**: Register → name family → add children (age bands) → agreement → dashboard.
 2. **Learning**: Course → lessons (sequential availability via `lessonAvailability.ts`) → quiz → progress + badges.
-3. **Assessment**: 10 questions → per-category scores → recommendations (categories in seed.ts must match `CATEGORY_ICONS`/`CATEGORY_RECOMMENDATIONS` in assess screens).
+3. **Assessment**: 10 questions → per-category scores → recommendations (categories in the `assessment_questions` table must match `CATEGORY_ICONS`/`CATEGORY_RECOMMENDATIONS` in assess screens).
 4. **Devices**: app registers device → heartbeats → reports screen-time/activity events → parent views analytics/dashboard.

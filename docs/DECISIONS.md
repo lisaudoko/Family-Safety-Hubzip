@@ -38,6 +38,6 @@ Stable, long-form decision records. Concise AI version: `AI_CONTEXT/DECISIONS.md
 - **Impact**: new schema must be mirrored as `IF NOT EXISTS` SQL in `startup-migrate.ts`.
 
 ## ADR-8: Curriculum stored in the database (with legacy static seed)
-- **Decision**: courses/lessons/quizzes/badges/tips live in DB tables served by `/api/curriculum`; server redacts premium content for free users. The original static `data/seed.ts` remains in the mobile app.
+- **Decision**: courses/lessons/quizzes/badges/tips live in DB tables served by `/api/curriculum`; server redacts premium content for free users. The original static `data/seed.ts` remains in the mobile app. **Update 2026-12-09:** mobile `data/seed.ts` deleted; challenges, assessments and agreement rules also moved to DB tables, served by `/api/content` and seeded on server start when empty.
 - **Reason**: server-driven content enables premium gating and future content updates without app releases.
 - **Impact**: two content sources exist; consolidation pending (see `AI_CONTEXT/NEXT_TASK.md`).

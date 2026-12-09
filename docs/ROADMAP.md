@@ -13,7 +13,7 @@
 
 ## Future Development (candidates — not committed)
 
-- Consolidate curriculum to a single source (DB) and retire/repurpose `data/seed.ts` as offline fallback.
+- ~~Consolidate curriculum to a single source (DB) and retire `data/seed.ts`~~ — done 2026-12-09.
 - Expand automated test coverage (Vitest exists for some api-server routes; auth/family/billing untested).
 - Security hardening: enforce session expiry, add family-ownership checks (agreement, child CRUD), implement or remove email verification.
 - App Store release preparation (EAS build, review compliance).

@@ -64,6 +64,14 @@ Express 5, base path `/api`. Auth: `Bearer <uuid-token>` (sessions table; `expir
 - `POST /api/admin/support-sessions` — admin — redeem a parent-minted code (`{ code }`) for a time-boxed (60min TTL) session scoped to that family; returns a new Bearer token
 - `POST /api/admin/support-sessions/:id/end` — admin (must be that session's admin) — end the session early
 
+## Added Nov–Dec 2026
+
+- `GET /api/content` — auth — challenges, assessments (+questions), agreement rules (DB-backed; seeded on start when empty)
+- `GET /api/alerts`, `POST /api/alerts/read` — parent — alert inbox
+- `POST /api/family/agreement/acknowledge` — child — agree to the current agreement; `GET /family/agreement` now includes `acknowledgements`
+- `/api/screen-share/*` — consent-based live screen viewing (request, active, get, accept, decline, viewer-token, end)
+- `GET /api/auth/family-by-code/:code` — first names only; rate limited (10 misses / 15 min / IP)
+
 ## Cross-cutting
 
 - Global rate limit: 600 req / 15 min / IP. CORS: all origins.
