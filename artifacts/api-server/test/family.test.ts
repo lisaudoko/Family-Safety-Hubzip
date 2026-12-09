@@ -35,6 +35,24 @@ describe('family: child view', () => {
   });
 });
 
+describe('family: add-child cannot touch another family\'s child', () => {
+  it('rejects re-using another family\'s child id and leaves that child\'s PIN intact', async () => {
+    const victim = await createParentWithFamily(cleanup, 'take-v');
+    const victimChild = await addChildAndLogin(cleanup, victim, 'take-vc');
+    const attacker = await createParentWithFamily(cleanup, 'take-a');
+
+    const res = await api
+      .post('/api/family/children')
+      .set('Authorization', `Bearer ${attacker.token}`)
+      .send({ id: victimChild.childId, familyId: attacker.familyId, name: 'Pwned', ageBand: '10-13', pin: '999999' });
+    expect(res.status).toBe(403);
+
+    // Original PIN still works; the attacker's does not.
+    expect((await api.post('/api/auth/child-login').send({ childId: victimChild.childId, pin: victimChild.pin })).status).toBe(200);
+    expect((await api.post('/api/auth/child-login').send({ childId: victimChild.childId, pin: '999999' })).status).toBe(401);
+  });
+});
+
 describe('family: agreement acknowledgements', () => {
   const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
 

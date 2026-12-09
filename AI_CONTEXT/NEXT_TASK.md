@@ -159,6 +159,15 @@ _Done 2026-11-05 (see AI_CHANGELOG): auth brute-force limiters, trust proxy, sec
 - [ ] `Notes.md` bugs — keyboard fix applied (auth screens) and policy-table migration fix shipped earlier; **verify all three on a device**, then delete Notes.md
 - [ ] Decide on untracked `.config/`; (mobile console.error calls reviewed 2026-11-05: benign, kept)
 
+## Open bugs/gaps from the 2026-12-09 walkthrough (need a decision or device)
+
+- [ ] No way for a signed-in parent to hand the phone to a child: `/child-login` is only reachable from the signed-out Login screen and the redirect bounces signed-in users, so "Switch Back to Parent" never appears. Parent must sign out. Add a "Switch to child" action (needs product decision on PIN/parent re-auth).
+- [ ] `returnToParent` swaps tokens but never revokes the child's server session (valid 90 days). Call logout for the child session first.
+- [ ] Offline login fallback (`localLoginFallback`) accepts any password for a matching local email. Compare against the stored pending password.
+- [ ] `router.back()` is called during render in lesson/quiz/challenge/course screens when the item isn't found; move to `<Redirect>` or an effect (can warn, and bounces deep links while curriculum is still loading).
+- [ ] `safeUser.isPremium` is per-profile; family premium is stored on every profile. Consider deriving from `isFamilyPremium` so a second parent/late child can never drift.
+- [ ] Public `/auth/family-by-code` lists child names and ids for anyone with the code (needed for kid login). Confirm rate limiting and that codes are long enough; consider requiring the first name only.
+
 ## Pending Decisions
 
 - **Retire `artifacts/mobile/data/seed.ts`** (approved 2026-07-10, not started): the app still reads challenges, badges, age bands and types from it. Large refactor touching most screens; confirm before starting.

@@ -13,6 +13,7 @@ import { Body, Button, Caption, H1, TextField } from "@/components/primitives";
 import { spacing } from "@/constants/spacing";
 import { radius } from "@/constants/radius";
 import { openPrivacyPolicy, openTerms } from "@/lib/legal";
+import { ApiError } from "@/lib/apiClient";
 import { useParentGate } from "@/components/ParentGate";
 
 export default function RegisterScreen() {
@@ -41,7 +42,7 @@ export default function RegisterScreen() {
       router.replace("/onboarding");
     } catch (err: any) {
       console.error("[register] unexpected error:", err?.message || err);
-      Alert.alert("Sign Up Failed", "Something went wrong. Please try again.");
+      Alert.alert("Sign Up Failed", err instanceof ApiError && err.message ? err.message : "Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }

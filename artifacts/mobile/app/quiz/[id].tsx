@@ -55,13 +55,17 @@ export default function QuizScreen() {
 
   const handleNext = async () => {
     if (isLast) {
-      await completeQuiz(lessonId);
       // `correct` already includes the final answer here: handleSelect set it
       // before the re-render that revealed this button, so no extra increment.
+      const didPass = correct >= Math.ceil(quiz.questions.length * 0.6);
+      // Show the result first: recording progress below re-renders this screen
+      // as "Already Completed" until showResult is set.
+      setShowResult(true);
+      // Only a pass counts, so a failed quiz keeps the next lesson locked.
+      if (didPass) await completeQuiz(lessonId);
       if (correct === quiz.questions.length) {
         await awardBadge("b4");
       }
-      setShowResult(true);
     } else {
       setCurrentQ(c => c + 1);
       setSelected(null);
@@ -102,15 +106,33 @@ export default function QuizScreen() {
           <Body color={colors.mutedForeground} style={styles.doneDesc}>
             {passed ? "You passed this quiz. Your knowledge is building!" : "Don't worry — review the lesson and try again. Learning takes repetition!"}
           </Body>
-          <Button
-            title={nextLesson ? "Next Lesson" : "Finish Course"}
-            fullWidth={false}
-            style={[styles.doneBtn, { backgroundColor: color }]}
-            onPress={() => {
-              if (nextLesson) router.push({ pathname: "/lesson/[id]", params: { id: nextLesson.id, courseId: course.id } });
-              else router.push({ pathname: "/course/[id]", params: { id: course.id } });
-            }}
-          />
+          {passed ? (
+            <Button
+              title={nextLesson ? "Next Lesson" : "Finish Course"}
+              fullWidth={false}
+              style={[styles.doneBtn, { backgroundColor: color }]}
+              onPress={() => {
+                if (nextLesson) router.push({ pathname: "/lesson/[id]", params: { id: nextLesson.id, courseId: course.id } });
+                else router.push({ pathname: "/course/[id]", params: { id: course.id } });
+              }}
+            />
+          ) : (
+            <>
+              <Button
+                title="Try Again"
+                fullWidth={false}
+                style={[styles.doneBtn, { backgroundColor: color }]}
+                onPress={() => {
+                  setCurrentQ(0);
+                  setSelected(null);
+                  setAnswered(false);
+                  setCorrect(0);
+                  setShowResult(false);
+                }}
+              />
+              <Button title="Review the Lesson" variant="secondary" fullWidth={false} onPress={() => router.back()} />
+            </>
+          )}
         </View>
         <BottomTabBar active="learn" />
       </View>

@@ -2,6 +2,15 @@
 
 _Append newest entries at the top. Format: date, what, why, files, future considerations._
 
+## 2026-12-09 — Full bug walkthrough (code review of parent + child flows)
+
+- **Security fix**: `POST /api/family/children` upserted on a client-supplied id and never checked the id belonged to the caller's family. Child ids are listed by the public family-code lookup, so any parent account could overwrite another family's child PIN and sign in as that child. Now 403 if the id belongs to another family or a non-child profile (test in `family.test.ts`).
+- **Premium**: a child added after the family upgraded was created on the free tier, so premium courses/challenges stayed locked for them. New children now inherit the family's tier.
+- **Onboarding summary never showed**: `AuthRedirect` bounced users off `/onboarding` as soon as onboarding completed, skipping the family code/PIN screen. Fixed.
+- **Quiz**: a failed quiz was recorded as completed (unlocking the next lesson, then showing "Already Completed… you've passed"), and the result screen flashed "Already Completed" while saving. Now only a pass is recorded, the result shows first, and a failed quiz offers Try Again / Review the Lesson.
+- **Register** hid the server's reason (e.g. email already in use) behind a generic message. **Remove child** showed success locally when the server refused. Both fixed.
+- Not run locally: api-server tests (run on Replit). Mobile typecheck and lint pass.
+
 ## 2026-12-02 — Parent/child walkthrough fixes: onboarding PINs, alerts inbox, family snapshot, My rules, agreement signing, sharing
 
 - **Bug fixes**: onboarding ends on a summary with the family code and each child's PIN (Share button) and caps free accounts at one child; `apiFetch` throws `ApiError` (with `status`) and `addChild` rolls back the local child on a 4xx so the app never shows a child the server refused (network errors still keep the offline-first behavior); Home greeting follows the time of day; pull-to-refresh really reloads (`refreshFamily`, `refreshUser`); the agreement screen is read-only for children.

@@ -431,7 +431,16 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
     const updated = { ...fam, children: fam.children.filter(c => c.id !== childId) };
     await saveFamily(updated);
     if (isOnlineUser()) {
-      try { await apiDeleteChild(childId); } catch { /* best-effort */ }
+      try {
+        await apiDeleteChild(childId);
+      } catch (err) {
+        // Offline: keep the local removal and sync later. If the server refused,
+        // put the child back so the list matches reality.
+        if (err instanceof ApiError) {
+          await saveFamily(fam);
+          throw err;
+        }
+      }
     }
   }, [user?.id]);
 

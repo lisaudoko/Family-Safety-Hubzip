@@ -207,6 +207,27 @@ router.post('/family/children', requireParent, async (req: AuthRequest, res, nex
       return;
     }
 
+    // The id is client-supplied and child ids are visible to anyone holding the
+    // family code, so never let this route touch a profile from another family
+    // (it would overwrite that child's PIN).
+    const [takenProfile] = await db
+      .select({ familyId: profilesTable.family_id, role: profilesTable.role })
+      .from(profilesTable)
+      .where(eq(profilesTable.id, id))
+      .limit(1);
+    const [takenChild] = await db
+      .select({ familyId: childrenTable.family_id })
+      .from(childrenTable)
+      .where(eq(childrenTable.id, id))
+      .limit(1);
+    if (
+      (takenProfile && (takenProfile.role !== 'child' || takenProfile.familyId !== familyId)) ||
+      (takenChild && takenChild.familyId !== familyId)
+    ) {
+      res.status(403).json({ error: 'That profile belongs to another account' });
+      return;
+    }
+
     const existingChildren = await db
       .select({ id: childrenTable.id })
       .from(childrenTable)
@@ -229,6 +250,9 @@ router.post('/family/children', requireParent, async (req: AuthRequest, res, nex
     // A PIN isn't required from the caller (the current UI doesn't collect
     // one yet) - generate one server-side so the child still gets a real,
     // login-capable account, and return it once so a future UI can show it.
+    // A child created after the family upgraded must be premium too, or the
+    // kid is locked out of premium content their family pays for.
+    const tierForNewChild = (await isFamilyPremium(familyId)) ? 'premium' : 'free';
     const effectivePin = pin ?? String(randomInt(0, 1_000_000)).padStart(6, '0');
     const pinHash = await bcrypt.hash(effectivePin, 12);
 
@@ -242,6 +266,7 @@ router.post('/family/children', requireParent, async (req: AuthRequest, res, nex
           password_hash: pinHash,
           role: 'child',
           family_id: familyId,
+          subscription_tier: tierForNewChild,
           has_completed_onboarding: true,
         })
         .onConflictDoUpdate({
