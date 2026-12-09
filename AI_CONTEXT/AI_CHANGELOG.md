@@ -2,6 +2,10 @@
 
 _Append newest entries at the top. Format: date, what, why, files, future considerations._
 
+## 2026-12-09 — isPremium follows the family
+
+- `safeUser` in `routes/auth.ts` is now async and returns `isPremium = profile tier is premium OR isFamilyPremium(family)`, so a child added later or a second parent can't drift from the family's real subscription (also picks up an active Stripe subscription even if a profile row is stale). All 8 call sites await it. New `test/premium-derivation.test.ts`. Not run locally; run on Replit.
+
 ## 2026-12-09 — No more router.back() during render
 
 - New `components/GoBack.tsx`; lesson, quiz, challenge, course and child screens return `<GoBack />` when the item isn't found (or a lesson is locked) instead of navigating mid-render, which warned and could fire twice. Deep links with no history now land on Home. Mobile typecheck and lint pass; not run on a device.

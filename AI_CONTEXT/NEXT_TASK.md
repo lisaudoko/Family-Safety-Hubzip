@@ -165,7 +165,7 @@ _Done 2026-11-05 (see AI_CHANGELOG): auth brute-force limiters, trust proxy, sec
 - [x] `returnToParent` now revokes the child's session — done 2026-12-09.
 - [x] Offline login fallback now checks the password against the one set at sign-up (secure storage) — done 2026-12-09.
 - [x] `router.back()` during render replaced by the `GoBack` component (leaves in an effect; goes Home if there's no history) in lesson, quiz, challenge, course and child screens — done 2026-12-09.
-- [ ] `safeUser.isPremium` is per-profile; family premium is stored on every profile. Consider deriving from `isFamilyPremium` so a second parent/late child can never drift.
+- [x] `isPremium` now derived from the family (`safeUser` ORs the profile tier with `isFamilyPremium`) — done 2026-12-09; test `premium-derivation.test.ts`.
 - [ ] Public `/auth/family-by-code` lists child names and ids for anyone with the code (needed for kid login). Confirm rate limiting and that codes are long enough; consider requiring the first name only.
 
 ## Pending Decisions

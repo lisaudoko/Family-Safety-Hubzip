@@ -19,6 +19,7 @@ import { logAuditEvent } from '../lib/audit.js';
 import { logger } from '../lib/logger.js';
 import { hashToken } from '../lib/session-token.js';
 import { stripe } from '../lib/stripe.js';
+import { isFamilyPremium } from '../lib/subscription.js';
 
 const router = Router();
 
@@ -70,13 +71,16 @@ function sessionExpiry(): Date {
   return d;
 }
 
-function safeUser(p: typeof profilesTable.$inferSelect) {
+// isPremium follows the FAMILY's subscription, not just this profile's stored
+// tier, so a child added later or a second parent can never drift out of sync.
+async function safeUser(p: typeof profilesTable.$inferSelect) {
+  const isPremium = p.subscription_tier === 'premium' || (await isFamilyPremium(p.family_id));
   return {
     id: p.id,
     email: p.email,
     name: p.full_name,
     role: p.role,
-    isPremium: p.subscription_tier === 'premium',
+    isPremium,
     familyId: p.family_id ?? '',
     hasCompletedOnboarding: p.has_completed_onboarding,
     emailVerified: p.email_verified,
@@ -185,7 +189,7 @@ router.post('/auth/register', async (req, res, next) => {
       req.log.error({ err: emailErr }, 'failed to send registration verification email');
     }
 
-    res.status(201).json({ token, user: safeUser(profile) });
+    res.status(201).json({ token, user: await safeUser(profile) });
   } catch (err) {
     next(err);
   }
@@ -255,7 +259,7 @@ router.post('/auth/login', loginLimiter, async (req, res, next) => {
       ip: req.ip,
     });
 
-    res.json({ token, user: safeUser(profile) });
+    res.json({ token, user: await safeUser(profile) });
   } catch (err) {
     next(err);
   }
@@ -358,7 +362,7 @@ router.post('/auth/child-login', childLoginLimiter, async (req, res, next) => {
       ip: req.ip,
     });
 
-    res.json({ token, user: safeUser(profile) });
+    res.json({ token, user: await safeUser(profile) });
   } catch (err) {
     next(err);
   }
@@ -513,7 +517,7 @@ router.post('/auth/verify-email', requireAuth as any, async (req: AuthRequest, r
     }
 
     if (profile.email_verified) {
-      res.json({ ok: true, user: safeUser(profile) });
+      res.json({ ok: true, user: await safeUser(profile) });
       return;
     }
 
@@ -561,7 +565,7 @@ router.post('/auth/verify-email', requireAuth as any, async (req: AuthRequest, r
       ip: req.ip,
     });
 
-    res.json({ ok: true, user: safeUser(updated) });
+    res.json({ ok: true, user: await safeUser(updated) });
   } catch (err) {
     next(err);
   }
@@ -749,7 +753,7 @@ router.get('/auth/me', requireAuth as any, async (req: AuthRequest, res, next) =
       return;
     }
 
-    res.json({ user: safeUser(profile) });
+    res.json({ user: await safeUser(profile) });
   } catch (err) {
     next(err);
   }
@@ -771,7 +775,7 @@ router.patch('/auth/me', requireAuth as any, async (req: AuthRequest, res, next)
       .where(eq(profilesTable.id, req.userId!))
       .returning();
 
-    res.json({ user: safeUser(profile) });
+    res.json({ user: await safeUser(profile) });
   } catch (err) {
     next(err);
   }
@@ -786,7 +790,7 @@ router.patch('/auth/onboarding', requireAuth as any, async (req: AuthRequest, re
       .where(eq(profilesTable.id, req.userId!))
       .returning();
 
-    res.json({ user: safeUser(profile) });
+    res.json({ user: await safeUser(profile) });
   } catch (err) {
     next(err);
   }
