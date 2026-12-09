@@ -262,6 +262,57 @@ export async function runStartupMigrations(): Promise<void> {
        )`,
       `CREATE INDEX IF NOT EXISTS weekly_tips_sort_order_idx ON weekly_tips(sort_order)`,
 
+      // ── challenges / assessments / agreement_rules ────────────────────────────
+      `CREATE TABLE IF NOT EXISTS challenges (
+         id TEXT PRIMARY KEY,
+         title TEXT NOT NULL,
+         description TEXT NOT NULL,
+         duration TEXT NOT NULL,
+         icon_name TEXT NOT NULL,
+         color TEXT NOT NULL,
+         category TEXT NOT NULL,
+         is_premium BOOLEAN NOT NULL DEFAULT FALSE,
+         steps JSONB NOT NULL DEFAULT '[]'::jsonb,
+         tips JSONB NOT NULL DEFAULT '[]'::jsonb,
+         success_criteria TEXT,
+         sort_order INTEGER NOT NULL DEFAULT 0,
+         is_published BOOLEAN NOT NULL DEFAULT TRUE,
+         created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+         updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+       )`,
+      `CREATE INDEX IF NOT EXISTS challenges_sort_order_idx ON challenges(sort_order)`,
+      `CREATE TABLE IF NOT EXISTS assessments (
+         id TEXT PRIMARY KEY,
+         title TEXT NOT NULL,
+         short_title TEXT NOT NULL,
+         description TEXT NOT NULL,
+         icon_name TEXT NOT NULL,
+         color TEXT NOT NULL,
+         duration TEXT NOT NULL,
+         sort_order INTEGER NOT NULL DEFAULT 0,
+         is_published BOOLEAN NOT NULL DEFAULT TRUE,
+         created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+         updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+       )`,
+      `CREATE INDEX IF NOT EXISTS assessments_sort_order_idx ON assessments(sort_order)`,
+      `CREATE TABLE IF NOT EXISTS assessment_questions (
+         id TEXT PRIMARY KEY,
+         assessment_id TEXT NOT NULL REFERENCES assessments(id) ON DELETE CASCADE,
+         question TEXT NOT NULL,
+         options JSONB NOT NULL DEFAULT '[]'::jsonb,
+         category TEXT NOT NULL,
+         sort_order INTEGER NOT NULL DEFAULT 0
+       )`,
+      `CREATE INDEX IF NOT EXISTS assessment_questions_assessment_idx ON assessment_questions(assessment_id, sort_order)`,
+      `CREATE TABLE IF NOT EXISTS agreement_rules (
+         id TEXT PRIMARY KEY,
+         category TEXT NOT NULL,
+         rule TEXT NOT NULL,
+         age_bands JSONB NOT NULL DEFAULT '[]'::jsonb,
+         sort_order INTEGER NOT NULL DEFAULT 0
+       )`,
+      `CREATE INDEX IF NOT EXISTS agreement_rules_sort_order_idx ON agreement_rules(sort_order)`,
+
       // ── courses ───────────────────────────────────────────────────────────────
       `CREATE TABLE IF NOT EXISTS courses (
          id TEXT PRIMARY KEY,

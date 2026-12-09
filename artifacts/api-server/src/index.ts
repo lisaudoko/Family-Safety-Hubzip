@@ -1,6 +1,7 @@
 import app from "./app.js";
 import { logger } from "./lib/logger.js";
 import { runStartupMigrations } from "./lib/startup-migrate.js";
+import { seedContentIfEmpty } from "./lib/content-seed.js";
 import { scheduleBackgroundJobs } from "./lib/jobs.js";
 
 const rawPort = process.env["PORT"];
@@ -18,6 +19,7 @@ if (Number.isNaN(port) || port <= 0) {
 }
 
 runStartupMigrations()
+  .then(() => seedContentIfEmpty())
   .then(() => {
     app.listen(port, (err) => {
       if (err) {

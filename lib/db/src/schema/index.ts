@@ -637,6 +637,79 @@ export const selectWeeklyTipSchema = createSelectSchema(weeklyTipsTable);
 export type InsertWeeklyTip = z.infer<typeof insertWeeklyTipSchema>;
 export type WeeklyTipRow = typeof weeklyTipsTable.$inferSelect;
 
+// ── family challenges, self-assessments, agreement rules ─────────────────────
+// Content served to the app by GET /api/content (previously bundled in the app).
+export const challengesTable = pgTable(
+  'challenges',
+  {
+    id: text('id').primaryKey(),
+    title: text('title').notNull(),
+    description: text('description').notNull(),
+    duration: text('duration').notNull(),
+    icon_name: text('icon_name').notNull(),
+    color: text('color').notNull(),
+    category: text('category').notNull(),
+    is_premium: boolean('is_premium').notNull().default(false),
+    steps: jsonb('steps').$type<string[]>().notNull().default([]),
+    tips: jsonb('tips').$type<string[]>().notNull().default([]),
+    success_criteria: text('success_criteria'),
+    sort_order: integer('sort_order').notNull().default(0),
+    is_published: boolean('is_published').notNull().default(true),
+    created_at: timestamp('created_at').notNull().defaultNow(),
+    updated_at: timestamp('updated_at').notNull().defaultNow(),
+  },
+  (t) => [index('challenges_sort_order_idx').on(t.sort_order)],
+);
+export type Challenge = typeof challengesTable.$inferSelect;
+
+export const assessmentsTable = pgTable(
+  'assessments',
+  {
+    id: text('id').primaryKey(),
+    title: text('title').notNull(),
+    short_title: text('short_title').notNull(),
+    description: text('description').notNull(),
+    icon_name: text('icon_name').notNull(),
+    color: text('color').notNull(),
+    duration: text('duration').notNull(),
+    sort_order: integer('sort_order').notNull().default(0),
+    is_published: boolean('is_published').notNull().default(true),
+    created_at: timestamp('created_at').notNull().defaultNow(),
+    updated_at: timestamp('updated_at').notNull().defaultNow(),
+  },
+  (t) => [index('assessments_sort_order_idx').on(t.sort_order)],
+);
+export type Assessment = typeof assessmentsTable.$inferSelect;
+
+export const assessmentQuestionsTable = pgTable(
+  'assessment_questions',
+  {
+    id: text('id').primaryKey(),
+    assessment_id: text('assessment_id')
+      .notNull()
+      .references(() => assessmentsTable.id, { onDelete: 'cascade' }),
+    question: text('question').notNull(),
+    options: jsonb('options').$type<{ label: string; score: number }[]>().notNull().default([]),
+    category: text('category').notNull(),
+    sort_order: integer('sort_order').notNull().default(0),
+  },
+  (t) => [index('assessment_questions_assessment_idx').on(t.assessment_id, t.sort_order)],
+);
+export type AssessmentQuestionRow = typeof assessmentQuestionsTable.$inferSelect;
+
+export const agreementRulesTable = pgTable(
+  'agreement_rules',
+  {
+    id: text('id').primaryKey(),
+    category: text('category').notNull(),
+    rule: text('rule').notNull(),
+    age_bands: jsonb('age_bands').$type<string[]>().notNull().default([]),
+    sort_order: integer('sort_order').notNull().default(0),
+  },
+  (t) => [index('agreement_rules_sort_order_idx').on(t.sort_order)],
+);
+export type AgreementRuleRow = typeof agreementRulesTable.$inferSelect;
+
 // ── courses ────────────────────────────────────────────────────────────────────
 export const coursesTable = pgTable(
   'courses',
