@@ -24,6 +24,7 @@ import {
   clearPendingLocalPassword,
   setPendingLocalPassword,
   syncLocalAccountToServer,
+  verifyPendingLocalPassword,
 } from "@/lib/localAccountSync";
 
 export interface User {
@@ -342,6 +343,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (raw) {
       const u: User = JSON.parse(raw);
       if (u.email?.toLowerCase() === email.toLowerCase()) {
+        // Without the server there is no one to check the password, so check it
+        // against the one set when this offline account was created.
+        if (!(await verifyPendingLocalPassword(password))) {
+          throw new Error("That password doesn't match. Please try again.");
+        }
         setState({ user: u, isLoading: false, isAuthenticated: true });
         return;
       }

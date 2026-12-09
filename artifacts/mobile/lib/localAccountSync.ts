@@ -46,6 +46,17 @@ async function getPendingLocalPassword(): Promise<string | null> {
   }
 }
 
+/**
+ * Offline sign-in check for an account that only exists on this device: the
+ * password typed must match the one given at sign-up (kept in secure storage
+ * until the account syncs). False when none is stored, so a device that lost it
+ * can't be signed into without the server.
+ */
+export async function verifyPendingLocalPassword(password: string): Promise<boolean> {
+  const stored = await getPendingLocalPassword();
+  return stored !== null && stored.length > 0 && stored === password;
+}
+
 export async function clearPendingLocalPassword(): Promise<void> {
   try {
     if (Platform.OS === "web") await AsyncStorage.removeItem(PENDING_PASSWORD_KEY);

@@ -2,6 +2,10 @@
 
 _Append newest entries at the top. Format: date, what, why, files, future considerations._
 
+## 2026-12-09 — Offline login checks the password
+
+- `localLoginFallback` (server unreachable, account created offline) accepted any password for a matching email. It now requires the password set at sign-up (`verifyPendingLocalPassword`, secure storage) and refuses if none is stored. Needs a device test: create an account in airplane mode, sign out, sign back in offline with the right and wrong password.
+
 ## 2026-12-09 — Switch to child / back to parent
 
 - Profile (parent, with at least one child): **Switch to Child** opens the kid login with the parent's family code pre-filled, going straight to picking a child. The parent's session is set aside (existing `childLogin` behavior).

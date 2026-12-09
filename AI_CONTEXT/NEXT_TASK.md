@@ -163,7 +163,7 @@ _Done 2026-11-05 (see AI_CHANGELOG): auth brute-force limiters, trust proxy, sec
 
 - [x] Switch to child — done 2026-12-09 (Profile → Switch to Child; return requires the parent's password). Needs device test.
 - [x] `returnToParent` now revokes the child's session — done 2026-12-09.
-- [ ] Offline login fallback (`localLoginFallback`) accepts any password for a matching local email. Compare against the stored pending password.
+- [x] Offline login fallback now checks the password against the one set at sign-up (secure storage) — done 2026-12-09.
 - [ ] `router.back()` is called during render in lesson/quiz/challenge/course screens when the item isn't found; move to `<Redirect>` or an effect (can warn, and bounces deep links while curriculum is still loading).
 - [ ] `safeUser.isPremium` is per-profile; family premium is stored on every profile. Consider deriving from `isFamilyPremium` so a second parent/late child can never drift.
 - [ ] Public `/auth/family-by-code` lists child names and ids for anyone with the code (needed for kid login). Confirm rate limiting and that codes are long enough; consider requiring the first name only.
