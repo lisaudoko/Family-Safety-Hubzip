@@ -2,7 +2,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { apiGetTips, type ApiWeeklyTip } from "@/lib/apiClient";
-import { WEEKLY_TIPS, type WeeklyTip } from "@/data/seed";
+import { WEEKLY_TIPS } from "@/data/seed";
+import { type WeeklyTip } from "@/data/types";
 
 const CACHE_KEY = "@dv_tips_cache";
 

@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { AgeBand, CHALLENGES, type Course } from "@/data/seed";
+import { CHALLENGES } from "@/data/seed";
+import { AgeBand, type Course } from "@/data/types";
 import { useAuth } from "@/context/AuthContext";
 import { useCurriculum } from "@/hooks/useCurriculum";
 import {

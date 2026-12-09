@@ -8,7 +8,7 @@ import * as Haptics from "expo-haptics";
 import { useAuth } from "@/context/AuthContext";
 import { useFamily } from "@/context/FamilyContext";
 import { useColors } from "@/hooks/useColors";
-import { AGE_BANDS, AgeBand } from "@/data/seed";
+import { AGE_BANDS, AgeBand } from "@/data/types";
 import { useHaptics } from "@/lib/haptics";
 import { apiGetFamily, ApiError } from "@/lib/apiClient";
 import { kidLoginInstructions } from "@/lib/shareText";

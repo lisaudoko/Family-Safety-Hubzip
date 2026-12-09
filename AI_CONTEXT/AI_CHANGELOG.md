@@ -2,6 +2,11 @@
 
 _Append newest entries at the top. Format: date, what, why, files, future considerations._
 
+## 2026-12-09 — seed.ts retirement, step 1: types split out
+
+- New `artifacts/mobile/data/types.ts` holds all content types (`Course`, `Lesson`, `Quiz`, `Challenge`, `Assessment`, `Badge`, `WeeklyTip`, `LessonSection`, …) and `AGE_BANDS`/`AgeBand`. `data/seed.ts` is now content only (1,692 lines, down from 1,800). 12 importers updated mechanically; no behavior change. Mobile typecheck passes.
+- Remaining content in seed.ts: courses, badges, tips (API already serves them), challenges, assessments, agreement rules (no server source yet). See NEXT_TASK for the plan and the decisions needed.
+
 ## 2026-12-09 — Rate limit on family-code lookups
 
 - `GET /api/auth/family-by-code/:code` now has `familyCodeLookupLimiter`: 10 unknown-code lookups per 15 minutes per IP (successful lookups don't count, so a classroom isn't blocked). New `test/family-code-limiter.test.ts`. Mobile shows its existing "Family Not Found" alert on 429; a clearer message for 429 is a possible polish item.

@@ -2,7 +2,7 @@ import React from "react";
 import { StyleSheet, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 
-import { WeeklyTip } from "@/data/seed";
+import { WeeklyTip } from "@/data/types";
 import { Body, Card, H3, Small } from "@/components/primitives";
 import { spacing } from "@/constants/spacing";
 import { radius } from "@/constants/radius";

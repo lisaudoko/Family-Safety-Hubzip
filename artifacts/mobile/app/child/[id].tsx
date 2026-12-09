@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useFamily } from "@/context/FamilyContext";
-import { AGE_BANDS, AgeBand } from "@/data/seed";
+import { AGE_BANDS, AgeBand } from "@/data/types";
 import { useColors } from "@/hooks/useColors";
 import { useHaptics } from "@/lib/haptics";
 import { useChildPolicy } from "@/hooks/useChildPolicy";

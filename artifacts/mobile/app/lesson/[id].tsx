@@ -9,7 +9,7 @@ import * as Haptics from "expo-haptics";
 import { useFamily } from "@/context/FamilyContext";
 import { useAuth } from "@/context/AuthContext";
 import { useCurriculum } from "@/hooks/useCurriculum";
-import { type LessonSection } from "@/data/seed";
+import { type LessonSection } from "@/data/types";
 import { BottomTabBar } from "@/components/BottomTabBar";
 import { useColors } from "@/hooks/useColors";
 import { useHaptics } from "@/lib/haptics";

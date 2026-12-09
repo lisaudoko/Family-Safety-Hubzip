@@ -2,7 +2,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { apiGetCurriculum, type ApiBadge, type ApiFullCourse } from "@/lib/apiClient";
-import { COURSES, BADGES, type Course, type Badge } from "@/data/seed";
+import { COURSES, BADGES } from "@/data/seed";
+import { type Course, type Badge } from "@/data/types";
 
 const CACHE_KEY = "@dv_curriculum_cache";
 

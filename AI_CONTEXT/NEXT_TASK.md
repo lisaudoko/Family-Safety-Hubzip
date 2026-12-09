@@ -170,7 +170,11 @@ _Done 2026-11-05 (see AI_CHANGELOG): auth brute-force limiters, trust proxy, sec
 
 ## Pending Decisions
 
-- **Retire `artifacts/mobile/data/seed.ts`** (approved 2026-07-10, not started): the app still reads challenges, badges, age bands and types from it. Large refactor touching most screens; confirm before starting.
+- **Retire `artifacts/mobile/data/seed.ts`** (approved 2026-07-10; **step 1 done 2026-12-09**). Plan:
+  1. [x] Types + `AGE_BANDS` moved to `data/types.ts`; every importer updated (seed.ts is now content only: courses, badges, tips, challenges, assessments, agreement rules).
+  2. [ ] Courses/badges/tips are already served by the API (`/curriculum`, `/tips`); seed copies are only the first-run/offline fallback (`useCurriculum`, `useWeeklyTips`). Decide the offline story, then delete them.
+  3. [ ] Challenges (6), assessments (3 question sets) and agreement rules have **no server source**. Needs a decision: new DB tables + endpoints (consistent with courses, editable without an app release) vs. a small static server module. `FamilyContext` and `challenge/[id]` read `CHALLENGES` synchronously, so they need a hook like `useCurriculum` plus loading states.
+  4. [ ] Delete `data/seed.ts`; `lib/db/scripts/seed-curriculum.ts` header still says it migrates from it (it is the DB's source of truth afterwards).
 
 - ~~Curriculum single-source~~ — resolved 2026-07-10 (product owner): serve exclusively from DB; retire `artifacts/mobile/data/seed.ts`. Not yet implemented — see backlog below.
 - ~~Admin role~~ — resolved 2026-07-10: `admin` role added, scoped to consent-gated, time-boxed support sessions only (see Priority 6). No standing admin UI/surface exists or is planned; redemption is API-only.

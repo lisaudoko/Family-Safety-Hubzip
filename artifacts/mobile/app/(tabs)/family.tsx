@@ -7,7 +7,7 @@ import * as Haptics from "expo-haptics";
 
 import { useAuth } from "@/context/AuthContext";
 import { useFamily } from "@/context/FamilyContext";
-import { AGE_BANDS, AgeBand } from "@/data/seed";
+import { AGE_BANDS, AgeBand } from "@/data/types";
 import ChildCard from "@/components/ChildCard";
 import { MonitoringPanel } from "@/components/MonitoringPanel";
 import { Badge, Body, Button, Card, Caption, H1, H2, SectionHeader, SegmentedControl, TextField } from "@/components/primitives";

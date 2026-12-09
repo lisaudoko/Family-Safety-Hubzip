@@ -1,4 +1,4 @@
-import { type Course, type Lesson } from "@/data/seed";
+import { type Course, type Lesson } from "@/data/types";
 import { type UserProgress } from "@/context/FamilyContext";
 
 /**

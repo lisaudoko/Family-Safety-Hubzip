@@ -2,7 +2,7 @@ import React from "react";
 import { StyleSheet, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 
-import { Challenge } from "@/data/seed";
+import { Challenge } from "@/data/types";
 import { useColors } from "@/hooks/useColors";
 import { Badge, Body, Card, H3, Small } from "@/components/primitives";
 import { spacing } from "@/constants/spacing";
