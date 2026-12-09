@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
+import { GoBack } from "@/components/GoBack";
 import React from "react";
 import { Alert, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -35,7 +36,7 @@ export default function ChallengeDetailScreen() {
   const haptics = useHaptics();
 
   const challenge = CHALLENGES.find(c => c.id === id);
-  if (!challenge) { router.back(); return null; }
+  if (!challenge) return <GoBack />;
 
   const isActive = progress.activeChallenges.includes(challenge.id);
   const isComplete = progress.completedChallenges.includes(challenge.id);

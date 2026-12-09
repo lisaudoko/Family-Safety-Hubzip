@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams, type Href } from "expo-router";
+import { GoBack } from "@/components/GoBack";
 import React, { useState } from "react";
 import { Alert, ScrollView, Share, StyleSheet, TextInput, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -441,7 +442,7 @@ export default function ChildProfileScreen() {
   const { policy, updatePolicy } = useChildPolicy(child?.id);
   const { devices, renameDevice } = useChildDevices(child?.id);
 
-  if (!child) { router.back(); return null; }
+  if (!child) return <GoBack />;
 
   const avatarColor = avatarColorForName(child.name);
   const ageBandColor = AGE_BAND_COLORS[child.ageBand] ?? colors.primary;

@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
+import { GoBack } from "@/components/GoBack";
 import React, { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -135,13 +136,10 @@ export default function LessonScreen() {
     return () => clearInterval(interval);
   }, [lesson?.id, requiredSeconds, isDone]);
 
-  if (!course || !lesson) { router.back(); return null; }
+  if (!course || !lesson) return <GoBack />;
 
   const isPremiumLocked = course.isPremium && !user?.isPremium;
-  if (!isDone && !isLessonAvailable(course, lesson, progress, isPremiumLocked)) {
-    router.back();
-    return null;
-  }
+  if (!isDone && !isLessonAvailable(course, lesson, progress, isPremiumLocked)) return <GoBack />;
 
   const lessonIdx = course.lessons.findIndex(l => l.id === id);
   const nextLesson = course.lessons[lessonIdx + 1];

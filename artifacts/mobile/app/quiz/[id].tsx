@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
+import { GoBack } from "@/components/GoBack";
 import React, { useState } from "react";
 import { ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -33,13 +34,13 @@ export default function QuizScreen() {
   const [correct, setCorrect] = useState(0);
   const [answered, setAnswered] = useState(false);
 
-  if (!course || !quiz || !lesson) { router.back(); return null; }
+  if (!course || !quiz || !lesson) return <GoBack />;
 
   const q = quiz.questions[currentQ];
   const isLast = currentQ === quiz.questions.length - 1;
   const isAlreadyDone = progress.completedQuizzes.includes(lessonId);
 
-  if (!q) { router.back(); return null; }
+  if (!q) return <GoBack />;
 
   const handleSelect = (idx: number) => {
     if (answered) return;

@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
+import { GoBack } from "@/components/GoBack";
 import React from "react";
 import { Alert, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -23,7 +24,7 @@ export default function CourseDetailScreen() {
   const { courses: COURSES } = useCurriculum();
 
   const course = COURSES.find(c => c.id === id);
-  if (!course) { router.back(); return null; }
+  if (!course) return <GoBack />;
 
   const isLocked = course.isPremium && !user?.isPremium;
   // Children never see the purchase screen (Families Policy).

@@ -2,6 +2,10 @@
 
 _Append newest entries at the top. Format: date, what, why, files, future considerations._
 
+## 2026-12-09 — No more router.back() during render
+
+- New `components/GoBack.tsx`; lesson, quiz, challenge, course and child screens return `<GoBack />` when the item isn't found (or a lesson is locked) instead of navigating mid-render, which warned and could fire twice. Deep links with no history now land on Home. Mobile typecheck and lint pass; not run on a device.
+
 ## 2026-12-09 — Offline login checks the password
 
 - `localLoginFallback` (server unreachable, account created offline) accepted any password for a matching email. It now requires the password set at sign-up (`verifyPendingLocalPassword`, secure storage) and refuses if none is stored. Needs a device test: create an account in airplane mode, sign out, sign back in offline with the right and wrong password.
