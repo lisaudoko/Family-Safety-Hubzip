@@ -335,6 +335,11 @@ function ChildSharer({ id }: { id: string }) {
           <Body color={colors.mutedForeground} style={styles.centerText}>
             If you say yes, {parentName} can see what&apos;s on your screen live until you stop sharing, for up to 15 minutes. Nothing is recorded.
           </Body>
+          {Platform.OS === "ios" && (
+            <Body color={colors.mutedForeground} style={styles.centerText}>
+              Stay in Digital Village while you share. On iPhone, sharing may pause if you switch to another app.
+            </Body>
+          )}
           {actionError && <Body color={colors.destructive} style={styles.centerText}>{actionError}</Body>}
           <Button title="Accept and share" icon="check" onPress={accept} loading={busy} disabled={busy} />
           <Button title="Not now" variant="secondary" onPress={decline} disabled={busy} />

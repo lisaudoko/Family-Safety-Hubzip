@@ -50,7 +50,11 @@ _Requested by the product owner on 2026-11-26: a parent asks to see a child's sc
 3. **iOS broadcast extension**: **code written 2026-11-26, never compiled** (Swift can only be built by EAS/Xcode). `artifacts/mobile/targets/ScreenBroadcast/` — `SampleHandler.swift`, `SampleUploader.swift`, `SocketConnection.swift`, `Atomic.swift` (adapted from the Jitsi sample the LiveKit SDK documents; JPEG frames framed as HTTP messages over the `rtc_SSFD` socket in the App Group), own `Info.plist` (`com.apple.broadcast-services-upload`), built through `@kingstinct/expo-apple-targets` (already used by react-native-device-activity) as a generic app-extension target. **Open:** keep-alive (below). Previously: `Info.plist` already points at it (`RTCScreenSharingExtension` = `com.iriemom.digitalvillage.ScreenBroadcast`, `RTCAppGroupIdentifier` = the existing App Group). Still needed: a config plugin that adds the Broadcast Upload Extension target (Jitsi `SampleHandler` + socket uploader the SDK documents), a new App ID `com.iriemom.digitalvillage.ScreenBroadcast` in the App Group, and keeping the main app alive while the child is in other apps. LiveKit recommends CallKit (`voip` background mode); without it iOS can suspend the app and stop the stream after the child leaves Digital Village. 1.5–2 weeks.
 4. **Policy, store and legal updates**: privacy policy, terms, in-app privacy text, data inventory, launch checklist updated 2026-11-26 (lawyer item added). **Two-device testing on both platforms; fixes:** about 1 week.
 
-### Open: keeping the iPhone app alive while the child uses other apps
+### Decided 2026-12-09: accept the limit for the first release
+
+Product owner chose to **accept the limit** for now (screen viewing works while the child stays in Digital Village; iPhone may pause sharing after they switch apps). The accept screen and the parent's request card say so. Revisit after the first two-device test: if viewing other apps matters, build extension-side publishing (second option below) rather than CallKit.
+
+### Was open: keeping the iPhone app alive while the child uses other apps
 
 The extension hands frames to the Digital Village app, which does the streaming. iOS suspends a backgrounded app within seconds unless it has a background mode, so the stream may stop shortly after the child leaves Digital Village. Options, to decide after the first device test:
 

@@ -631,7 +631,7 @@ export default function ChildProfileScreen() {
         <H2 style={{ marginBottom: 0 }}>See Their Screen</H2>
         <Body color={colors.mutedForeground}>
           Ask {child.name} to share their screen with you live. They&apos;ll get a request on their phone and can accept or
-          decline. Sessions last up to 15 minutes, either of you can stop at any time, and nothing is recorded.
+          decline. Sessions last up to 15 minutes, either of you can stop at any time, and nothing is recorded. On an iPhone, sharing may pause if your child leaves Digital Village, so ask them to stay in the app.
         </Body>
         <Button
           title={requestingView ? "Sending request…" : "Request live screen view"}
