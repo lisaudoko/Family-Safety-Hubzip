@@ -166,7 +166,7 @@ _Done 2026-11-05 (see AI_CHANGELOG): auth brute-force limiters, trust proxy, sec
 - [x] Offline login fallback now checks the password against the one set at sign-up (secure storage) — done 2026-12-09.
 - [x] `router.back()` during render replaced by the `GoBack` component (leaves in an effect; goes Home if there's no history) in lesson, quiz, challenge, course and child screens — done 2026-12-09.
 - [x] `isPremium` now derived from the family (`safeUser` ORs the profile tier with `isFamilyPremium`) — done 2026-12-09; test `premium-derivation.test.ts`.
-- [ ] Public `/auth/family-by-code` lists child names and ids for anyone with the code (needed for kid login). Confirm rate limiting and that codes are long enough; consider requiring the first name only.
+- [x] Public `/auth/family-by-code` now returns first names only (last initial added only for duplicate first names) — done 2026-12-09. **Still open:** the route itself has no rate limit (child sign-in attempts are limited, code lookups are not); add a per-IP limiter and confirm family-code length.
 
 ## Pending Decisions
 

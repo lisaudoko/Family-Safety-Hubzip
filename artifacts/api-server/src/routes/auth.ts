@@ -265,6 +265,22 @@ router.post('/auth/login', loginLimiter, async (req, res, next) => {
   }
 });
 
+/**
+ * What the public kid-login list shows for each child: first name only, so
+ * anyone holding a family code learns as little as possible. Kids who share a
+ * first name get their last initial so they can still tell themselves apart.
+ */
+export function publicChildLabels(names: string[]): string[] {
+  const parts = names.map((n) => n.trim().split(/\s+/));
+  const firsts = parts.map((p) => p[0] ?? '');
+  return parts.map((p, i) => {
+    const first = firsts[i]!;
+    const dup = firsts.filter((f) => f.toLowerCase() === first.toLowerCase()).length > 1;
+    const lastInitial = p.length > 1 ? p[p.length - 1]!.charAt(0) : '';
+    return dup && lastInitial ? `${first} ${lastInitial.toUpperCase()}.` : first;
+  });
+}
+
 // GET /api/auth/family-by-code/:code
 // Public lookup used by the child-login screen: given the family's join
 // code, list the children a kid can pick from (no PINs or parent details).
@@ -293,9 +309,10 @@ router.get('/auth/family-by-code/:code', async (req, res, next) => {
       .innerJoin(profilesTable, eq(profilesTable.id, childrenTable.id))
       .where(eq(childrenTable.family_id, family.id));
 
+    const labels = publicChildLabels(kids.map((k) => k.name));
     res.json({
       family: { name: family.name },
-      children: kids,
+      children: kids.map((k, i) => ({ id: k.id, name: labels[i] })),
     });
   } catch (err) {
     next(err);

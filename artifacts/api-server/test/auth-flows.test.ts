@@ -1,4 +1,5 @@
 import { describe, it, expect, afterAll, vi } from 'vitest';
+import { randomUUID } from 'crypto';
 import { logger } from '../src/lib/logger.js';
 import { eq } from 'drizzle-orm';
 import { db, profilesTable } from '@workspace/db';
@@ -100,6 +101,28 @@ describe('auth flows', () => {
       .send({ childId: child.childId, pin: child.pin });
     expect(rightPin.status).toBe(200);
     expect(rightPin.body.user.role).toBe('child');
+  });
+
+  it('family-by-code shows first names only, adding a last initial only for duplicate first names', async () => {
+    const parent = await createParentWithFamily(cleanup, 'fbc-names');
+    const mk = async (name: string) => {
+      const id = randomUUID();
+      cleanup.trackUser(id);
+      const r = await api
+        .post('/api/family/children')
+        .set('Authorization', `Bearer ${parent.token}`)
+        .send({ id, familyId: parent.familyId, name, ageBand: '10-13', pin: '246810' });
+      expect(r.status).toBe(200);
+      return id;
+    };
+    await mk('Ava Johnson');
+    const res1 = await api.get(`/api/auth/family-by-code/${parent.familyCode}`);
+    expect(res1.body.children.map((c: { name: string }) => c.name)).toEqual(['Ava']);
+
+    await db.update(profilesTable).set({ subscription_tier: 'premium' }).where(eq(profilesTable.id, parent.userId));
+    await mk('Ava Smith');
+    const res2 = await api.get(`/api/auth/family-by-code/${parent.familyCode}`);
+    expect(res2.body.children.map((c: { name: string }) => c.name).sort()).toEqual(['Ava J.', 'Ava S.']);
   });
 
   it('rejects family-by-code lookup for an unknown code (404)', async () => {
