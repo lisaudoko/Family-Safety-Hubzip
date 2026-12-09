@@ -1,7 +1,7 @@
 /**
  * One-time idempotent curriculum seed script.
  *
- * Migrates the legacy hard-coded content from artifacts/mobile/data/seed.ts into the
+ * Migrates the legacy hard-coded content from artifacts/mobile/data/seed.ts (since deleted; see git history) into the
  * new courses/lessons/quizzes/quiz_questions/badges tables, preserving exact legacy ids
  * (live user_progress rows reference them), and authors new curriculum content per the
  * approved expansion plan (Teen Digital Preparation, Parent Digital Education, Family

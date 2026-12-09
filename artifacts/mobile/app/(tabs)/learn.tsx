@@ -4,7 +4,7 @@ import { Platform, ScrollView, StyleSheet, TouchableOpacity, View } from "react-
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useFamily } from "@/context/FamilyContext";
-import { CHALLENGES } from "@/data/seed";
+import { useContent } from "@/hooks/useContent";
 import { useCurriculum } from "@/hooks/useCurriculum";
 import ChallengeCard from "@/components/ChallengeCard";
 import CourseCard from "@/components/CourseCard";
@@ -29,6 +29,7 @@ export default function LearnScreen() {
   const insets = useSafeAreaInsets();
   const { progress } = useFamily();
   const { courses: COURSES } = useCurriculum();
+  const { challenges: CHALLENGES } = useContent();
   const [activeTab, setActiveTab] = useState<TabKey>("Courses");
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const scrollRef = useRef<ScrollView>(null);
@@ -105,7 +106,7 @@ export default function LearnScreen() {
             <EmptyState
               icon="book-open"
               title="No courses here yet"
-              subtitle="Try a different category to find more courses."
+              subtitle={COURSES.length === 0 ? "Connect to the internet to load lessons. They'll be saved on this phone afterwards." : "Try a different category to find more courses."}
             />
           ) : (
             filteredCourses.map(course => (
@@ -127,7 +128,7 @@ export default function LearnScreen() {
             <EmptyState
               icon="flag"
               title="No challenges here yet"
-              subtitle="Try a different category to find more challenges."
+              subtitle={CHALLENGES.length === 0 ? "Connect to the internet to load challenges. They'll be saved on this phone afterwards." : "Try a different category to find more challenges."}
             />
           ) : (
             filteredChallenges.map(challenge => (

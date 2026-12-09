@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { CHALLENGES } from "@/data/seed";
+import { useContent } from "@/hooks/useContent";
 import { AgeBand, type Course } from "@/data/types";
 import { useAuth } from "@/context/AuthContext";
 import { useCurriculum } from "@/hooks/useCurriculum";
@@ -166,6 +166,7 @@ const FamilyContext = createContext<FamilyContextType | null>(null);
 export function FamilyProvider({ children }: { children: React.ReactNode }) {
   const { user, isAuthenticated } = useAuth();
   const { courses } = useCurriculum();
+  const { challenges: CHALLENGES } = useContent();
   const [family, setFamily] = useState<FamilyProfile | null>(null);
   const [agreement, setAgreement] = useState<FamilyAgreement | null>(null);
   const [progress, setProgress] = useState<UserProgress>(defaultProgress);

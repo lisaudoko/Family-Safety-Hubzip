@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Alert, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
@@ -7,7 +7,7 @@ import * as Haptics from "expo-haptics";
 
 import { useAuth } from "@/context/AuthContext";
 import { useFamily } from "@/context/FamilyContext";
-import { AGREEMENT_RULES } from "@/data/seed";
+import { useContent } from "@/hooks/useContent";
 import { AgreementRule } from "@/context/FamilyContext";
 import { useColors } from "@/hooks/useColors";
 import { useHaptics } from "@/lib/haptics";
@@ -21,6 +21,7 @@ export default function AgreementScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const { family, agreement, saveAgreement, signAgreement, acknowledgeAgreement } = useFamily();
+  const { agreementRules: AGREEMENT_RULES } = useContent();
   const isChild = user?.role === "child";
   const myAck = agreement?.acknowledgements?.find((a) => a.childId === user?.id);
   const haptics = useHaptics();
@@ -34,6 +35,14 @@ export default function AgreementScreen() {
 
   const [rules, setRules] = useState<AgreementRule[]>(agreement?.rules ?? initRules);
   const [customRules, setCustomRules] = useState<string[]>(agreement?.customRules ?? []);
+  // The suggested rules come from the server; if they arrive after this screen
+  // opened (first run), fill them in once.
+  useEffect(() => {
+    if (!agreement && rules.length === 0 && AGREEMENT_RULES.length > 0) {
+      setRules(AGREEMENT_RULES.map(r => ({ id: r.id, category: r.category, rule: r.rule, enabled: true })));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [AGREEMENT_RULES]);
   const [newRule, setNewRule] = useState("");
   // Children only ever read the agreement (and agree to it); parents can edit.
   const [step, setStep] = useState<"edit" | "sign">(isChild || agreement?.signedAt ? "sign" : "edit");
@@ -119,6 +128,10 @@ export default function AgreementScreen() {
               Select the rules that apply to your family. You can also add your own. Build this together — kids are more likely to follow rules they helped create.
             </Body>
           </Card>
+
+          {categories.length === 0 && (
+            <Body color={colors.mutedForeground}>Connect to the internet to load the suggested rules, or add your own below.</Body>
+          )}
 
           {categories.map(category => (
             <View key={category}>

@@ -4,7 +4,7 @@ import { Alert, Platform, StyleSheet, TouchableOpacity, View } from "react-nativ
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useFamily } from "@/context/FamilyContext";
-import { ASSESSMENTS } from "@/data/seed";
+import { useContent } from "@/hooks/useContent";
 import { Badge, Body, Button, Card, Caption, H1, H2, H3, ProgressBar, ScoreRing, Small } from "@/components/primitives";
 import { useColors } from "@/hooks/useColors";
 import { useHaptics } from "@/lib/haptics";
@@ -35,6 +35,7 @@ type Answer = { optionIndex: number; score: number; category: string };
 export function AssessmentsPanel() {
   const colors = useColors();
   const { progress, setAssessmentResult } = useFamily();
+  const { assessments: ASSESSMENTS } = useContent();
   const haptics = useHaptics();
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -120,6 +121,10 @@ export function AssessmentsPanel() {
         <Body color={colors.mutedForeground}>
           Quick, honest check-ins to understand your family&apos;s digital readiness and get personalized recommendations.
         </Body>
+
+        {ASSESSMENTS.length === 0 && (
+          <Body color={colors.mutedForeground}>Connect to the internet to load the assessments. They&apos;ll be saved on this phone afterwards.</Body>
+        )}
 
         <View style={{ gap: spacing.md }}>
           {ASSESSMENTS.map(a => {

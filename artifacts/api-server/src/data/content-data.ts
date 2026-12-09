@@ -1,5 +1,5 @@
 // Initial content for the challenges, assessments and agreement_rules tables.
-// Generated once from the retired mobile bundle (artifacts/mobile/data/seed.ts)
+// Generated once from the retired mobile bundle (artifacts/mobile/data/seed.ts, since deleted; see git history)
 // and inserted on server start ONLY when those tables are empty (see
 // lib/content-seed.ts). After that the database is the source of truth: edit
 // rows there, not here.

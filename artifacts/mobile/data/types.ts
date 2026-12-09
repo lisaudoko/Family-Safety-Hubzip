@@ -1,7 +1,7 @@
 // Shared content types for courses, lessons, quizzes, challenges, assessments,
 // badges and tips. Types only (plus the age-band list): the content itself is
-// served by the API (see hooks/useCurriculum.ts); data/seed.ts is the offline
-// fallback being retired.
+// served by the API (hooks/useCurriculum.ts, useContent.ts, useWeeklyTips.ts).
+// The old bundled data/seed.ts was removed 2026-12-09 (see git history).
 
 export type LessonSection =
   | { type: "text"; heading?: string; content: string }

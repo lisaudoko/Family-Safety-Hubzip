@@ -34,7 +34,7 @@ Feature-complete MVP+ in active development. Mobile app (Expo) + Express API + P
 ## Current Risks
 
 - `replit.md` describes an older, smaller version of the system (6 tables, "no Stripe") — trust `AI_CONTEXT/` docs and the code, not `replit.md`, for feature inventory.
-- Duplicate content sources: curriculum exists in both DB tables and `artifacts/mobile/data/seed.ts`; drift is possible.
+- Content is single-sourced in the DB (mobile `data/seed.ts` deleted 2026-12-09). First-ever launch needs a connection to load lessons; cached afterwards.
 - **Security gaps**: (Fixed 2026-07-10: `PUT /family/agreement` IDOR, child CRUD ownership checks, session `expires_at` enforcement in `requireAuth`, `DELETE /devices/:deviceId` RBAC (child could de-register any family device — now `requireParent`); full cross-cutting family-data-isolation audit across devices/dashboard/analytics/family/coach/billing/curriculum/notifications found no further gaps; audit logging and the admin role are now implemented — see `AI_CHANGELOG.md`.) See `docs/SECURITY.md` "Known Gaps" for what remains (CORS). Email verification flow implemented 2026-07-11 (informational only, not access-gated).
 - **API server will not boot without `STRIPE_SECRET_KEY`**: `src/lib/stripe.ts` throws at import time if the env var is missing, crashing the whole server (not just billing routes). Set the secret or refactor to lazy-init if this becomes a problem.
 - **`test/effective-policy.test.ts` (2026-08-08) has not been run**: written and typechecked, but this dev environment has no `DATABASE_URL`/live Postgres connection to run the Vitest suite against (tests share one real DB, per `vitest.config.ts`). Run `pnpm --filter @workspace/api-server run test` with a real `DATABASE_URL` before trusting it.

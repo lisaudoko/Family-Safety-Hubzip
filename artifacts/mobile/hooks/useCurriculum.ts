@@ -2,7 +2,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { apiGetCurriculum, type ApiBadge, type ApiFullCourse } from "@/lib/apiClient";
-import { COURSES, BADGES } from "@/data/seed";
 import { type Course, type Badge } from "@/data/types";
 
 const CACHE_KEY = "@dv_curriculum_cache";
@@ -26,7 +25,7 @@ let cachedState: CurriculumState | null = null;
 export function useCurriculum(): CurriculumState {
   const { user, isAuthenticated } = useAuth();
   const [state, setState] = useState<CurriculumState>(
-    cachedState ?? { courses: COURSES, badges: BADGES, isLoading: true },
+    cachedState ?? { courses: [], badges: [], isLoading: true },
   );
   const loadedRef = useRef(false);
 
@@ -35,9 +34,9 @@ export function useCurriculum(): CurriculumState {
     loadedRef.current = true;
 
     (async () => {
-      // Offline/local-mode users never hit the server — use the bundled fallback.
+      // Offline-only accounts have no server to ask until they sync.
       if (!isAuthenticated || !user?.id || user.id.startsWith("local_")) {
-        const next = { courses: COURSES, badges: BADGES, isLoading: false };
+        const next = { courses: [], badges: [], isLoading: false };
         cachedState = next;
         setState(next);
         return;
@@ -64,8 +63,8 @@ export function useCurriculum(): CurriculumState {
         setState(next);
         await AsyncStorage.setItem(CACHE_KEY, JSON.stringify({ courses, badges }));
       } catch {
-        // Network failure: keep whatever we loaded from cache (or the bundled
-        // fallback if there was no cache), just stop showing a loading state.
+        // Network failure: keep whatever we loaded from cache, just stop
+        // showing a loading state.
         setState(s => ({ ...s, isLoading: false }));
       }
     })();

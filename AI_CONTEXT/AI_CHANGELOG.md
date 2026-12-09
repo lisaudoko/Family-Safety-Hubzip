@@ -2,6 +2,14 @@
 
 _Append newest entries at the top. Format: date, what, why, files, future considerations._
 
+## 2026-12-09 — seed.ts retired: all content now comes from the API
+
+- **Server**: new tables `challenges`, `assessments`, `assessment_questions`, `agreement_rules` (startup migration + Drizzle schema); `GET /api/content` (any signed-in user) returns challenges, assessments with questions and agreement rules; `lib/content-seed.ts` inserts the initial rows from `src/data/content-data.ts` on server start only when the tables are empty (never overwrites edits). Tests: `test/content.test.ts`. **Run on Replit; not run locally.**
+- **App**: new `hooks/useContent.ts` (cached in AsyncStorage like `useCurriculum`); Home, Learn, challenge detail, assessments, agreement and `FamilyContext` read from it. `useCurriculum` and `useWeeklyTips` no longer fall back to bundled content. Course/lesson/quiz/challenge screens show a spinner while loading (not "go back"). Offline-first-run accounts see "Connect to the internet to load…" messages. Home tolerates having no weekly tip yet.
+- **Deleted** `artifacts/mobile/data/seed.ts` (1,700 lines); types live in `data/types.ts`.
+- **Behavior change to know about**: a brand-new account that has never been online sees no lessons until it connects once (product decision 2026-12-09). Premium challenge steps are not redacted server-side (same as before; gating is client-side).
+- Mobile typecheck and lint pass; api-server lint passes; server typecheck/tests need Replit/CI.
+
 ## 2026-12-09 — seed.ts retirement, step 1: types split out
 
 - New `artifacts/mobile/data/types.ts` holds all content types (`Course`, `Lesson`, `Quiz`, `Challenge`, `Assessment`, `Badge`, `WeeklyTip`, `LessonSection`, …) and `AGE_BANDS`/`AgeBand`. `data/seed.ts` is now content only (1,692 lines, down from 1,800). 12 importers updated mechanically; no behavior change. Mobile typecheck passes.

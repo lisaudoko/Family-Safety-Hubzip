@@ -8,7 +8,7 @@ import { Feather } from "@expo/vector-icons";
 import { useFamily } from "@/context/FamilyContext";
 import { useAuth } from "@/context/AuthContext";
 import { useCurriculum } from "@/hooks/useCurriculum";
-import { Badge, Body, Button, Card, Caption, H1, H2, ProgressBar, Small } from "@/components/primitives";
+import { Badge, Body, Button, Card, Caption, H1, H2, LoadingSpinner, ProgressBar, Small } from "@/components/primitives";
 import { BottomTabBar } from "@/components/BottomTabBar";
 import { useColors } from "@/hooks/useColors";
 import { isLessonAvailable } from "@/lib/lessonAvailability";
@@ -21,10 +21,10 @@ export default function CourseDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
   const { progress } = useFamily();
-  const { courses: COURSES } = useCurriculum();
+  const { courses: COURSES, isLoading } = useCurriculum();
 
   const course = COURSES.find(c => c.id === id);
-  if (!course) return <GoBack />;
+  if (!course) return isLoading ? <LoadingSpinner /> : <GoBack />;
 
   const isLocked = course.isPremium && !user?.isPremium;
   // Children never see the purchase screen (Families Policy).

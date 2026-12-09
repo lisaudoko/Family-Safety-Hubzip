@@ -2,7 +2,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { apiGetTips, type ApiWeeklyTip } from "@/lib/apiClient";
-import { WEEKLY_TIPS } from "@/data/seed";
 import { type WeeklyTip } from "@/data/types";
 
 const CACHE_KEY = "@dv_tips_cache";
@@ -21,7 +20,7 @@ let cachedState: TipsState | null = null;
 export function useWeeklyTips(): TipsState {
   const { user, isAuthenticated } = useAuth();
   const [state, setState] = useState<TipsState>(
-    cachedState ?? { tips: WEEKLY_TIPS, isLoading: true },
+    cachedState ?? { tips: [], isLoading: true },
   );
   const loadedRef = useRef(false);
 
@@ -30,9 +29,9 @@ export function useWeeklyTips(): TipsState {
     loadedRef.current = true;
 
     (async () => {
-      // Offline/local-mode users never hit the server — use the bundled fallback.
+      // Offline-only accounts have no server to ask until they sync.
       if (!isAuthenticated || !user?.id || user.id.startsWith("local_")) {
-        const next = { tips: WEEKLY_TIPS, isLoading: false };
+        const next = { tips: [], isLoading: false };
         cachedState = next;
         setState(next);
         return;
@@ -58,8 +57,8 @@ export function useWeeklyTips(): TipsState {
         setState(next);
         await AsyncStorage.setItem(CACHE_KEY, JSON.stringify({ tips }));
       } catch {
-        // Network failure: keep whatever we loaded from cache (or the bundled
-        // fallback if there was no cache), just stop showing a loading state.
+        // Network failure: keep whatever we loaded from cache, just stop
+        // showing a loading state.
         setState(s => ({ ...s, isLoading: false }));
       }
     })();

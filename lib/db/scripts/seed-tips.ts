@@ -1,7 +1,7 @@
 /**
  * One-time idempotent weekly-tips seed script.
  *
- * Migrates the legacy hard-coded WEEKLY_TIPS from artifacts/mobile/data/seed.ts into
+ * Migrates the legacy hard-coded WEEKLY_TIPS from artifacts/mobile/data/seed.ts (since deleted; see git history) into
  * the weekly_tips table, preserving exact legacy ids (wt1-wt8) and order.
  *
  * Run with: pnpm --filter @workspace/db seed:tips

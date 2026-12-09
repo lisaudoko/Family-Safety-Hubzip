@@ -8,7 +8,7 @@ Long-form rationale: `docs/DECISIONS.md`. Add new decisions here first.
 | Offline-first mobile (AsyncStorage first, server best-effort) | Mobile users lose connectivity; instant UI | All contexts must write locally first; `local_` accounts sync later |
 | OpenAPI + Orval codegen (partially adopted) | Type-safe client/server contract | Spec currently covers only `/healthz` + `/coach/chat`; most routes hand-written — prefer spec-first for new endpoints |
 | Stripe for billing, per-family subscriptions | Standard payments; family = billing unit | `subscriptions.family_id` unique; parent-only billing routes |
-| Curriculum in DB tables (also static seed retained in mobile) | Server-driven content + premium redaction | Two sources of truth — pending decision to consolidate |
+| All learning content served from the DB; mobile `data/seed.ts` removed (2026-12-09) | One source of truth, editable without an app release | Courses/lessons/quizzes/badges via `/curriculum`, tips via `/tips`, challenges/assessments/agreement rules via `/content` (tables seeded on server start when empty, `lib/content-seed.ts`); app caches after first online load; a brand-new account that has never been online shows "connect to load" |
 | Text PKs (app-generated UUIDs) | Works offline (client can mint IDs pre-sync) | No serial IDs anywhere |
 | Idempotent startup migrations in api-server | Zero-touch schema sync on boot | New tables/columns added as `IF NOT EXISTS` SQL in `startup-migrate.ts` |
 | Family code + child PIN login (no child emails) | Kids shouldn't need email accounts | Public lookup endpoint by code; PIN on child record |

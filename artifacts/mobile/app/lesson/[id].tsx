@@ -14,7 +14,7 @@ import { BottomTabBar } from "@/components/BottomTabBar";
 import { useColors } from "@/hooks/useColors";
 import { useHaptics } from "@/lib/haptics";
 import { isLessonAvailable } from "@/lib/lessonAvailability";
-import { Badge, Body, Button, Card, Caption, H1, H2, H3, Small } from "@/components/primitives";
+import { Badge, Body, Button, Card, Caption, H1, H2, H3, LoadingSpinner, Small } from "@/components/primitives";
 import { spacing } from "@/constants/spacing";
 import { radius } from "@/constants/radius";
 import { fontFamily } from "@/constants/typography";
@@ -115,7 +115,7 @@ export default function LessonScreen() {
   const { id, courseId } = useLocalSearchParams<{ id: string; courseId: string }>();
   const { user } = useAuth();
   const { completeLesson, progress } = useFamily();
-  const { courses: COURSES } = useCurriculum();
+  const { courses: COURSES, isLoading } = useCurriculum();
   const haptics = useHaptics();
 
   const course = COURSES.find(c => c.id === courseId);
@@ -136,7 +136,7 @@ export default function LessonScreen() {
     return () => clearInterval(interval);
   }, [lesson?.id, requiredSeconds, isDone]);
 
-  if (!course || !lesson) return <GoBack />;
+  if (!course || !lesson) return isLoading ? <LoadingSpinner /> : <GoBack />;
 
   const isPremiumLocked = course.isPremium && !user?.isPremium;
   if (!isDone && !isLessonAvailable(course, lesson, progress, isPremiumLocked)) return <GoBack />;

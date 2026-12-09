@@ -6,7 +6,7 @@ import { Feather } from "@expo/vector-icons";
 
 import { useAuth } from "@/context/AuthContext";
 import { useFamily } from "@/context/FamilyContext";
-import { CHALLENGES } from "@/data/seed";
+import { useContent } from "@/hooks/useContent";
 import ChallengeCard from "@/components/ChallengeCard";
 import CourseCard from "@/components/CourseCard";
 import LessonCard from "@/components/LessonCard";
@@ -30,6 +30,7 @@ export default function DashboardScreen() {
   const { family, progress, refreshFamily } = useFamily();
   const { courses: COURSES } = useCurriculum();
   const { tips: WEEKLY_TIPS } = useWeeklyTips();
+  const { challenges: CHALLENGES } = useContent();
   const [refreshing, setRefreshing] = React.useState(false);
   const [refreshSignal, setRefreshSignal] = React.useState(0);
   const isParent = user?.role === "parent";
@@ -47,7 +48,7 @@ export default function DashboardScreen() {
   const weeksSinceCreation = user?.createdAt
     ? Math.floor((openedAt - new Date(user.createdAt).getTime()) / WEEK_MS)
     : 0;
-  const tip = WEEKLY_TIPS[weeksSinceCreation % WEEKLY_TIPS.length] ?? WEEKLY_TIPS[0]!;
+  const tip = WEEKLY_TIPS.length > 0 ? (WEEKLY_TIPS[weeksSinceCreation % WEEKLY_TIPS.length] ?? WEEKLY_TIPS[0]) : undefined;
 
   const activeChallenges = CHALLENGES.filter(c => progress.activeChallenges.includes(c.id));
   const recentCourses = COURSES.filter(c => (progress.courseProgress[c.id] ?? 0) > 0 && (progress.courseProgress[c.id] ?? 0) < 100).slice(0, 3);
@@ -125,7 +126,7 @@ export default function DashboardScreen() {
         ))}
       </View>
 
-      {isParent ? <TipCard tip={tip} /> : <MyRulesCard />}
+      {isParent ? tip ? <TipCard tip={tip} /> : null : <MyRulesCard />}
 
       {activeChallenges.length > 0 && (
         <View style={styles.section}>

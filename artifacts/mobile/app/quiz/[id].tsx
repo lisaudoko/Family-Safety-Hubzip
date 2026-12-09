@@ -8,7 +8,7 @@ import * as Haptics from "expo-haptics";
 
 import { useFamily } from "@/context/FamilyContext";
 import { useCurriculum } from "@/hooks/useCurriculum";
-import { Body, Button, Caption, Display, H1, ProgressBar, Small } from "@/components/primitives";
+import { Body, Button, Caption, Display, H1, LoadingSpinner, ProgressBar, Small } from "@/components/primitives";
 import { BottomTabBar } from "@/components/BottomTabBar";
 import { useColors } from "@/hooks/useColors";
 import { useHaptics } from "@/lib/haptics";
@@ -22,7 +22,7 @@ export default function QuizScreen() {
   const { id: lessonId, courseId } = useLocalSearchParams<{ id: string; courseId: string }>();
   const { completeQuiz, awardBadge, progress } = useFamily();
   const haptics = useHaptics();
-  const { courses: COURSES } = useCurriculum();
+  const { courses: COURSES, isLoading } = useCurriculum();
 
   const course = COURSES.find(c => c.id === courseId);
   const quiz = course?.quizzes.find(q => q.lessonId === lessonId);
@@ -34,7 +34,7 @@ export default function QuizScreen() {
   const [correct, setCorrect] = useState(0);
   const [answered, setAnswered] = useState(false);
 
-  if (!course || !quiz || !lesson) return <GoBack />;
+  if (!course || !quiz || !lesson) return isLoading ? <LoadingSpinner /> : <GoBack />;
 
   const q = quiz.questions[currentQ];
   const isLast = currentQ === quiz.questions.length - 1;

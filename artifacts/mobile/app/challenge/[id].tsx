@@ -8,10 +8,10 @@ import * as Haptics from "expo-haptics";
 
 import { useAuth } from "@/context/AuthContext";
 import { useFamily } from "@/context/FamilyContext";
-import { CHALLENGES } from "@/data/seed";
+import { useContent } from "@/hooks/useContent";
 import { useColors } from "@/hooks/useColors";
 import { useHaptics } from "@/lib/haptics";
-import { Badge, Body, Button, Card, Caption, H1, H3 } from "@/components/primitives";
+import { Badge, Body, Button, Card, Caption, H1, H3, LoadingSpinner } from "@/components/primitives";
 import { spacing } from "@/constants/spacing";
 import { radius } from "@/constants/radius";
 import { fontFamily } from "@/constants/typography";
@@ -35,8 +35,9 @@ export default function ChallengeDetailScreen() {
   const { progress, startChallenge, completeChallengeStep } = useFamily();
   const haptics = useHaptics();
 
-  const challenge = CHALLENGES.find(c => c.id === id);
-  if (!challenge) return <GoBack />;
+  const { challenges, isLoading } = useContent();
+  const challenge = challenges.find(c => c.id === id);
+  if (!challenge) return isLoading ? <LoadingSpinner /> : <GoBack />;
 
   const isActive = progress.activeChallenges.includes(challenge.id);
   const isComplete = progress.completedChallenges.includes(challenge.id);

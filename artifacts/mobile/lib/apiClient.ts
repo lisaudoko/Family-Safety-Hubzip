@@ -1037,3 +1037,36 @@ export async function apiGetAlerts(): Promise<{ alerts: ApiParentAlert[]; unread
 export async function apiMarkAlertsRead(): Promise<void> {
   await apiFetch("/alerts/read", { method: "POST" });
 }
+
+// ── Challenges, assessments, agreement rules ────────────────────────────────
+
+export interface ApiContent {
+  challenges: {
+    id: string;
+    title: string;
+    description: string;
+    duration: string;
+    iconName: string;
+    color: string;
+    category: string;
+    isPremium: boolean;
+    steps: string[];
+    tips?: string[];
+    successCriteria?: string;
+  }[];
+  assessments: {
+    id: string;
+    title: string;
+    shortTitle: string;
+    description: string;
+    iconName: string;
+    color: string;
+    duration: string;
+    questions: { id: string; question: string; options: { label: string; score: number }[]; category: string }[];
+  }[];
+  agreementRules: { id: string; category: string; rule: string; ageBands: string[] }[];
+}
+
+export async function apiGetContent(): Promise<ApiContent> {
+  return apiFetch("/content");
+}
