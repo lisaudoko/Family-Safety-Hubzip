@@ -2,6 +2,13 @@
 
 _Append newest entries at the top. Format: date, what, why, files, future considerations._
 
+## 2026-12-09 — Switch to child / back to parent
+
+- Profile (parent, with at least one child): **Switch to Child** opens the kid login with the parent's family code pre-filled, going straight to picking a child. The parent's session is set aside (existing `childLogin` behavior).
+- **Switch Back to Parent** now asks for the parent's password (`returnToParent(password)` re-authenticates with `apiLogin`), then ends both the child's session and the set-aside parent session on the server. Previously it was a bare button, which would have let a child tap into parent mode once the switch was reachable.
+- `AuthRedirect` no longer bounces a signed-in parent off `/child-login`.
+- Closes the "child sessions stay valid 90 days" item. Needs a device test (hand-off both ways, wrong password, offline).
+
 ## 2026-12-09 — Full bug walkthrough (code review of parent + child flows)
 
 - **Security fix**: `POST /api/family/children` upserted on a client-supplied id and never checked the id belonged to the caller's family. Child ids are listed by the public family-code lookup, so any parent account could overwrite another family's child PIN and sign in as that child. Now 403 if the id belongs to another family or a non-child profile (test in `family.test.ts`).

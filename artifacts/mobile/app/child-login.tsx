@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Platform, StyleSheet, TouchableOpacity, View, Alert } from "react-native";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -8,6 +8,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 
 import { useAuth } from "@/context/AuthContext";
+import { useFamily } from "@/context/FamilyContext";
 import { useColors } from "@/hooks/useColors";
 import { useHaptics } from "@/lib/haptics";
 import { apiGetFamilyByCode, type ApiFamilyByCodeChild } from "@/lib/apiClient";
@@ -21,7 +22,8 @@ type Step = "code" | "child" | "pin";
 export default function ChildLoginScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { childLogin } = useAuth();
+  const { childLogin, user } = useAuth();
+  const { family } = useFamily();
   const haptics = useHaptics();
 
   const [step, setStep] = useState<Step>("code");
@@ -32,8 +34,8 @@ export default function ChildLoginScreen() {
   const [pin, setPin] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleFindFamily = async () => {
-    const code = familyCode.trim().toUpperCase();
+  const handleFindFamily = async (override?: string) => {
+    const code = (override ?? familyCode).trim().toUpperCase();
     if (!code) {
       Alert.alert("Missing Code", "Please enter your family's code.");
       return;
@@ -54,6 +56,17 @@ export default function ChildLoginScreen() {
       setLoading(false);
     }
   };
+
+  // A signed-in parent handing over the phone: use their family code and go
+  // straight to picking a child.
+  const prefilled = useRef(false);
+  useEffect(() => {
+    if (prefilled.current || user?.role !== "parent" || !family?.familyCode) return;
+    prefilled.current = true;
+    setFamilyCode(family.familyCode);
+    void handleFindFamily(family.familyCode);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.role, family?.familyCode]);
 
   const handlePickChild = (child: ApiFamilyByCodeChild) => {
     setSelectedChild(child);

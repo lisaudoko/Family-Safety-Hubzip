@@ -56,7 +56,8 @@ interface AuthContextType extends AuthState {
   refreshUser: () => Promise<void>;
   updateProfile: (partial: Partial<Pick<User, "name" | "email">>) => Promise<void>;
   canReturnToParent: boolean;
-  returnToParent: () => Promise<void>;
+  /** Child session -> parent. Requires the parent's password so a child can't tap their way in. */
+  returnToParent: (password: string) => Promise<void>;
 }
 
 const LOCAL_USER_KEY = "@dv_local_user";
@@ -310,15 +311,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setCanReturnToParent(!!(await getSecureItem(PARENT_TOKEN_KEY)));
   }, [state.user]);
 
-  const returnToParent = useCallback(async () => {
+  const returnToParent = useCallback(async (password: string) => {
     const parentToken = await getSecureItem(PARENT_TOKEN_KEY);
     const parentRaw = await AsyncStorage.getItem(PARENT_KEY);
-    if (!parentToken || !parentRaw) return;
+    if (!parentToken || !parentRaw) {
+      throw new Error("No parent session was found on this device. Please sign in again.");
+    }
+    const parent: User = JSON.parse(parentRaw);
+    if (!parent.email) throw new Error("Please sign out and sign in again.");
+
+    // Re-authenticate first (throws on a wrong password or no connection).
+    const { token: freshToken, user } = await apiLogin(parent.email, password);
+
+    // End the child's session and the parent session we had set aside; the
+    // fresh login replaces both.
+    await apiLogout();
     await setToken(parentToken);
+    await apiLogout();
+    await setToken(freshToken);
     await removeSecureItem(PARENT_TOKEN_KEY);
     await AsyncStorage.removeItem(PARENT_KEY);
-    const parent: User = JSON.parse(parentRaw);
-    setState({ user: parent, isLoading: false, isAuthenticated: true });
+    setState({ user: apiUserToUser(user), isLoading: false, isAuthenticated: true });
     setCanReturnToParent(false);
   }, []);
 

@@ -58,7 +58,7 @@ function AuthRedirect() {
       router.replace("/welcome");
     } else if (isAuthenticated && !user?.hasCompletedOnboarding && !inOnboarding) {
       router.replace("/onboarding");
-    } else if (isAuthenticated && user?.hasCompletedOnboarding && inAuthFlow && !inOnboarding) {
+    } else if (isAuthenticated && user?.hasCompletedOnboarding && inAuthFlow && !inOnboarding && !(inChildLogin && user?.role === "parent")) {
       // (Onboarding ends on its own summary screen with a Continue button.)
       router.replace("/(tabs)");
     }

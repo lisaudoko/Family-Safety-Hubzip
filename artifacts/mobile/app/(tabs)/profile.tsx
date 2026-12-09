@@ -30,7 +30,11 @@ export default function ProfileScreen() {
   const [verifyLoading, setVerifyLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const haptics = useHaptics();
-  const { progress } = useFamily();
+  const { progress, family } = useFamily();
+  const [returnModal, setReturnModal] = useState(false);
+  const [returnPassword, setReturnPassword] = useState("");
+  const [returnLoading, setReturnLoading] = useState(false);
+  const [returnError, setReturnError] = useState<string | null>(null);
   const { badges: BADGES } = useCurriculum();
   const [pushOn, setPushOn] = useState(false);
   const [deleteModal, setDeleteModal] = useState(false);
@@ -386,13 +390,23 @@ export default function ProfileScreen() {
         ))}
       </View>
 
+      {isParent && !canReturnToParent && (family?.children.length ?? 0) > 0 && (
+        <TouchableOpacity
+          style={[styles.logoutBtn, { borderColor: colors.primary + "44" }]}
+          onPress={() => router.push("/child-login")}
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel="Switch to a child account"
+        >
+          <Feather name="users" size={18} color={colors.primary} />
+          <BodyStrong color={colors.primary}>Switch to Child</BodyStrong>
+        </TouchableOpacity>
+      )}
+
       {canReturnToParent && (
         <TouchableOpacity
           style={[styles.logoutBtn, { borderColor: colors.primary + "44" }]}
-          onPress={async () => {
-            await returnToParent();
-            await haptics.notify(Haptics.NotificationFeedbackType.Success);
-          }}
+          onPress={() => { setReturnPassword(""); setReturnError(null); setReturnModal(true); }}
           activeOpacity={0.8}
         >
           <Feather name="corner-up-left" size={18} color={colors.primary} />
@@ -420,6 +434,41 @@ export default function ProfileScreen() {
 
       <Caption color={colors.mutedForeground} style={styles.version}>Digital Village v1.0.0</Caption>
       <Small color={colors.mutedForeground} style={styles.version}>Powered by nexgenoptimize.com</Small>
+
+      <Modal visible={returnModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setReturnModal(false)}>
+        <View style={[styles.modalBody, { backgroundColor: colors.background, flex: 1, padding: spacing.lg, gap: spacing.md }]}>
+          <H2>Back to Parent</H2>
+          <Body color={colors.mutedForeground}>Enter your password to switch back to your parent account.</Body>
+          <TextField
+            label="Password"
+            value={returnPassword}
+            onChangeText={setReturnPassword}
+            placeholder="Your parent password"
+            secureTextEntry
+            autoCapitalize="none"
+            autoFocus
+          />
+          {returnError && <Caption color={colors.destructive}>{returnError}</Caption>}
+          <Button
+            title={returnLoading ? "Checking..." : "Switch to Parent"}
+            disabled={returnLoading || !returnPassword}
+            onPress={async () => {
+              setReturnLoading(true);
+              setReturnError(null);
+              try {
+                await returnToParent(returnPassword);
+                setReturnModal(false);
+                await haptics.notify(Haptics.NotificationFeedbackType.Success);
+              } catch (err) {
+                setReturnError(err instanceof Error ? err.message : "Couldn't switch. Please try again.");
+              } finally {
+                setReturnLoading(false);
+              }
+            }}
+          />
+          <Button title="Cancel" onPress={() => setReturnModal(false)} variant="ghost" disabled={returnLoading} />
+        </View>
+      </Modal>
 
       <Modal visible={deleteModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setDeleteModal(false)}>
         <View style={[styles.modalBody, { backgroundColor: colors.background, flex: 1, padding: spacing.lg, gap: spacing.md }]}>
