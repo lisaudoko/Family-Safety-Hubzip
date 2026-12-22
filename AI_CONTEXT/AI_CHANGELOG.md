@@ -2,6 +2,12 @@
 
 _Append newest entries at the top. Format: date, what, why, files, future considerations._
 
+## 2026-12-22 — Stale status docs cleaned up; iOS broadcast extension never built
+
+- **Docs**: `docs/STATUS.md` "Remaining Work" and "Risks" checked against the code. Session expiry, agreement/child-CRUD ownership, email verification, auth/family/billing tests and the Stripe-boot crash were all already fixed; only App Store release prep is open. `replit.md` rewritten where stale (table count, `seed.ts`, Stripe/RevenueCat, route list, new screens, `targets/`).
+- **Finding**: the `ScreenBroadcast` extension (and the other iOS extensions) has never been compiled. `expo prebuild` warns `ios.appleTeamId` is missing — `app.json` only has a placeholder `YOUR_TEAM_ID` inside the device-activity plugin options. Prebuild can't run on Windows; needs an EAS iOS build.
+- **Next**: set the real Apple Team ID in both places (`expo.ios.appleTeamId` and the device-activity plugin), then `eas build --platform ios --profile development` and fix any Swift/signing errors it reports.
+
 ## 2026-12-09 — Content hooks reload when the user changes (regression fix)
 
 - `useCurriculum`, `useWeeklyTips` and `useContent` loaded once per mounted instance. `FamilyProvider` mounts before sign-in, so after `seed.ts` was removed it stayed on an empty course list (course-completion badges, challenge titles in alerts). They now reload whenever the signed-in user id changes (including an offline account syncing to a real id), show loading while fetching, and the signed-out/offline branch no longer overwrites the shared cache. Docs sweep: stale `seed.ts` references removed; new tables and endpoints documented; launch checklist notes the server changes not yet run on Replit.

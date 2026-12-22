@@ -1,6 +1,6 @@
 # Project Status Dashboard
 
-_Last updated: 2026-07-08_
+_Last updated: 2026-12-22_
 
 ## Completed ✅
 
@@ -25,17 +25,16 @@ _Last updated: 2026-07-08_
 ## Remaining Work 📋
 
 - ~~Reconcile dual curriculum sources~~ — done 2026-12-09 (DB only).
-- Update/retire outdated `replit.md` feature inventory.
-- Expand test coverage (Vitest suite exists in `artifacts/api-server/test/` for devices/analytics/dashboard/notifications/cross-family; auth & family routes uncovered).
-- Fix known access-control gaps: session expiry not enforced in `requireAuth`; `PUT /family/agreement` and child CRUD lack family-ownership checks.
-- Implement or remove the email verification flow (table exists, endpoints do not).
-- App Store release prep.
-- Dev environment: API Server fails to boot when `STRIPE_SECRET_KEY` is unset (`src/lib/stripe.ts` throws at import time — whole server crashes, not just billing).
+- ~~Update `replit.md`~~ — done 2026-12-22.
+- ~~Expand test coverage~~ — auth, family and billing now have Vitest suites in `artifacts/api-server/test/`.
+- ~~Session expiry / `PUT /family/agreement` / child CRUD access control~~ — fixed 2026-07-10.
+- ~~Email verification~~ — implemented 2026-07-11.
+- ~~API server crash without `STRIPE_SECRET_KEY`~~ — `stripe` is null when unset; billing returns 503.
+- App Store release prep — open; see "Release Blockers" in `AI_CONTEXT/NEXT_TASK.md` (real `appleTeamId`, EAS dev build and device test of the iOS extensions including `ScreenBroadcast`, privacy policy / COPPA, RevenueCat setup, production config, error monitoring).
+
+_List verified against the code 2026-12-22._
 
 ## Risks ⚠️
 
-- **Content drift** between DB curriculum and static seed.
-- **Partial test coverage** — Vitest covers device/analytics/dashboard/notification routes; auth, family, curriculum, billing are untested.
-- **Access-control gaps** — agreement upsert IDOR, unverified child-CRUD ownership, unenforced session expiry (see `docs/SECURITY.md`).
-- **Stripe dependency** — the entire API server crashes at startup without `STRIPE_SECRET_KEY` (hard import-time check).
+- **iOS extensions never built** — none of the native extensions (Screen Time, `ScreenBroadcast`) has been compiled or run on a device; blocked on the Apple Team ID and an EAS build.
 - **Open CORS** and low-entropy child PINs (rate-limit-only protection) — acceptable for now, revisit before scale.
