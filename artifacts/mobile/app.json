@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Digital Village",
-    "slug": "mobile",
+    "name": "Irie Mom: Digital Village",
+    "slug": "family-safety",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -117,6 +117,11 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "c9987093-ef16-45e4-88c6-d1659dd92d5a"
+      }
     }
   }
 }
