@@ -16,6 +16,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.iriemom.digitalvillage",
+      "appleTeamId": "XWT2DJXJ8Q",
       "config": {
         "usesNonExemptEncryption": false
       },
@@ -108,7 +109,7 @@
       [
         "react-native-device-activity",
         {
-          "appleTeamId": "YOUR_TEAM_ID",
+          "appleTeamId": "XWT2DJXJ8Q",
           "appGroup": "group.com.iriemom.digitalvillage"
         }
       ]
