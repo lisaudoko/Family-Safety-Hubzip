@@ -36,5 +36,5 @@ _List verified against the code 2026-12-22._
 
 ## Risks ⚠️
 
-- **iOS extensions never built** — none of the native extensions (Screen Time, `ScreenBroadcast`) has been compiled or run on a device; blocked on the Apple Team ID and an EAS build.
+- **iOS extensions not yet device-tested** — compiled and signed in an EAS production build (2026-12-26), but Screen Time controls and `ScreenBroadcast` live viewing have not been run on a real iPhone.
 - **Open CORS** and low-entropy child PINs (rate-limit-only protection) — acceptable for now, revisit before scale.

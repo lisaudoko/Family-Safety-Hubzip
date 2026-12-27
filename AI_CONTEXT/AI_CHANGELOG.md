@@ -2,6 +2,20 @@
 
 _Append newest entries at the top. Format: date, what, why, files, future considerations._
 
+## 2026-12-27 — Fix: sign-in/sign-up failed on device ("Invalid key provided to SecureStore")
+
+- `expo-secure-store` on iOS only accepts keys of letters, digits, `.`, `-`, `_`. The session-token keys `@dv_auth_token` and `@dv_parent_token` start with `@`, so every login/register threw on a real device (never hit before: no device build existed).
+- Fix in `lib/secureStorage.ts` only: the keychain entry uses a sanitised key (`secureKey()`), AsyncStorage (web + legacy migration) keeps the original key. Callers unchanged. `LOCAL` pending-password key was already valid.
+- Needs a new build (JS change baked into the binary). Typecheck clean.
+- Also: the Replit deployment (`irie-mom-digital-village.replit.app`) was running 6-month-old code with only `/api/healthz`; republished 2026-12-27 and verified (register 400, content 401, login 401). Set `EXPO_PUBLIC_DOMAIN` (plain text) in the EAS `production` environment before building.
+
+## 2026-12-26 — First successful iOS build (all extensions compile and sign)
+
+- Cause of the earlier failures: `eas build --platform ios` with no `--profile` used `production`, and the provisioning profiles had been generated without the Family Controls entitlement. Fix: set `ios.appleTeamId` (and the device-activity plugin's `appleTeamId`) to the real team, tick Family Controls (Distribution) on the App IDs, delete the stale profiles with `eas credentials`, rebuild.
+- `eas.json`: added `development-simulator` profile (unsigned simulator build) for compile-only checks.
+- `app.json` (user): app name "Irie Mom: Digital Village", slug `family-safety`, EAS `projectId`.
+- **Not verified**: nothing has run on a device. Next: TestFlight install, then test Screen Time controls and live screen viewing.
+
 ## 2026-12-22 — Stale status docs cleaned up; iOS broadcast extension never built
 
 - **Docs**: `docs/STATUS.md` "Remaining Work" and "Risks" checked against the code. Session expiry, agreement/child-CRUD ownership, email verification, auth/family/billing tests and the Stripe-boot crash were all already fixed; only App Store release prep is open. `replit.md` rewritten where stale (table count, `seed.ts`, Stripe/RevenueCat, route list, new screens, `targets/`).
