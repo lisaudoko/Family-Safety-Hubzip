@@ -2,6 +2,11 @@
 
 _Append newest entries at the top. Format: date, what, why, files, future considerations._
 
+## 2026-12-27 — Bug sweep fixes: fresh-database boot and missing server address
+
+- **Server** (`startup-migrate.ts`): added `CREATE TABLE IF NOT EXISTS` for the six core tables (`profiles`, `sessions`, `families`, `children`, `family_agreements`, `user_progress`) at the top of the list. They previously existed only via `drizzle-kit push`, so a new/reset database could not boot. No-op on the live DB. Columns added later (`family_code` + unique, `sessions.support_session_id`, `profiles` flags, `family_agreements.acknowledgements`) still come from the existing ALTERs. **Not run against a database here** (no Postgres locally); the CI suite (Postgres service) exercises it.
+- **Mobile** (`lib/apiClient.ts`): release builds with no `EXPO_PUBLIC_DOMAIN` now throw a clear "isn't connected to its server" error instead of sending a relative URL, which looked offline and silently created a local-only account. Message avoids the words AuthContext's `isNetworkError` matches. Mobile typecheck clean.
+
 ## 2026-12-27 — Fix: sign-in/sign-up failed on device ("Invalid key provided to SecureStore")
 
 - `expo-secure-store` on iOS only accepts keys of letters, digits, `.`, `-`, `_`. The session-token keys `@dv_auth_token` and `@dv_parent_token` start with `@`, so every login/register threw on a real device (never hit before: no device build existed).

@@ -16,6 +16,78 @@ export async function runStartupMigrations(): Promise<void> {
     await client.query("SELECT pg_advisory_xact_lock(724563001)");
 
     const statements = [
+      // ── core tables ─────────────────────────────────────────────────────────
+      // These six predate this file and used to exist only via `drizzle-kit push`,
+      // so a brand-new database failed to boot the app. Creating them here (a no-op
+      // on an existing database) lets any fresh database come up on its own. Columns
+      // added later are handled by the ALTER statements below; the unique constraint
+      // on families.family_code and sessions.support_session_id are added there too.
+      `CREATE TABLE IF NOT EXISTS profiles (
+         id TEXT PRIMARY KEY,
+         email TEXT UNIQUE,
+         full_name TEXT NOT NULL,
+         password_hash TEXT NOT NULL,
+         role TEXT NOT NULL DEFAULT 'parent',
+         subscription_tier TEXT NOT NULL DEFAULT 'free',
+         family_id TEXT,
+         has_completed_onboarding BOOLEAN NOT NULL DEFAULT FALSE,
+         created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+         updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+       )`,
+      `CREATE INDEX IF NOT EXISTS profiles_email_idx ON profiles(email)`,
+      `CREATE INDEX IF NOT EXISTS profiles_family_id_idx ON profiles(family_id)`,
+
+      `CREATE TABLE IF NOT EXISTS sessions (
+         token TEXT PRIMARY KEY,
+         user_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+         expires_at TIMESTAMP NOT NULL,
+         created_at TIMESTAMP NOT NULL DEFAULT NOW()
+       )`,
+      `CREATE INDEX IF NOT EXISTS sessions_user_id_idx ON sessions(user_id)`,
+
+      `CREATE TABLE IF NOT EXISTS families (
+         id TEXT PRIMARY KEY,
+         name TEXT NOT NULL,
+         parent_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+         created_at TIMESTAMP NOT NULL DEFAULT NOW()
+       )`,
+      `CREATE INDEX IF NOT EXISTS families_parent_id_idx ON families(parent_id)`,
+
+      `CREATE TABLE IF NOT EXISTS children (
+         id TEXT PRIMARY KEY,
+         family_id TEXT NOT NULL REFERENCES families(id) ON DELETE CASCADE,
+         name TEXT NOT NULL,
+         age_band TEXT NOT NULL DEFAULT '10-13',
+         created_at TIMESTAMP NOT NULL DEFAULT NOW()
+       )`,
+      `CREATE INDEX IF NOT EXISTS children_family_id_idx ON children(family_id)`,
+
+      `CREATE TABLE IF NOT EXISTS family_agreements (
+         id TEXT PRIMARY KEY,
+         family_id TEXT NOT NULL UNIQUE REFERENCES families(id) ON DELETE CASCADE,
+         rules JSONB NOT NULL DEFAULT '[]'::jsonb,
+         custom_rules TEXT[] NOT NULL DEFAULT '{}',
+         signed_at TEXT,
+         created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+         updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+       )`,
+
+      `CREATE TABLE IF NOT EXISTS user_progress (
+         user_id TEXT PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
+         completed_lessons TEXT[] NOT NULL DEFAULT '{}',
+         completed_quizzes TEXT[] NOT NULL DEFAULT '{}',
+         course_progress JSONB NOT NULL DEFAULT '{}'::jsonb,
+         completed_challenges TEXT[] NOT NULL DEFAULT '{}',
+         active_challenges TEXT[] NOT NULL DEFAULT '{}',
+         earned_badges TEXT[] NOT NULL DEFAULT '{}',
+         assessment_score INTEGER,
+         assessment_completed_at TEXT,
+         assessment_results JSONB NOT NULL DEFAULT '{}'::jsonb,
+         challenge_steps JSONB NOT NULL DEFAULT '{}'::jsonb,
+         weekly_tip_index INTEGER NOT NULL DEFAULT 0,
+         updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+       )`,
+
       // ── profiles ────────────────────────────────────────────────────────────
       // Session tokens are stored as SHA-256 hex digests (64 chars). Legacy rows hold
       // the plaintext UUID (36 chars); hash them in place so existing logins survive.
