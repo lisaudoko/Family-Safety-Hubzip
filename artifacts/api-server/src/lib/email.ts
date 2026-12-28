@@ -1,13 +1,22 @@
 import nodemailer from "nodemailer";
 import { logger } from "./logger.js";
 
-const isProduction = process.env.NODE_ENV === "production";
+// Read at call time (not import time) so tests can exercise the production path.
+const isProduction = (): boolean => process.env.NODE_ENV === "production";
+
+/** Thrown by sends that must not silently succeed when no mail server is set up. */
+export class EmailNotConfiguredError extends Error {
+  constructor() {
+    super("SMTP is not configured");
+    this.name = "EmailNotConfiguredError";
+  }
+}
 
 // With no SMTP configured, dev/test logs the message body so flows stay testable.
 // In production the body (reset/verification codes) must never reach the logs, so
 // only the failure is recorded.
 function noTransport(kind: string, to: string, body: string): void {
-  if (isProduction) {
+  if (isProduction()) {
     logger.error({ kind }, "SMTP not configured - email was NOT sent");
     return;
   }
@@ -49,6 +58,9 @@ export async function sendEmailVerificationEmail(to: string, code: string): Prom
   const transport = getTransporter();
   if (!transport) {
     noTransport("email_verification", to, `verification code: ${code}`);
+    // Dev/test log the code so flows stay testable. In production nothing was
+    // sent, so say so instead of letting callers report a false success.
+    if (isProduction()) throw new EmailNotConfiguredError();
     return;
   }
   await transport.sendMail({

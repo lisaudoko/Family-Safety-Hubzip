@@ -223,6 +223,29 @@ describe('auth flows', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(reResend.status).toBe(200);
   });
+
+  it('reports an error (not "ok") when resending verification with no mail server in production', async () => {
+    const email = uniqueEmail('verify-noemail');
+    const reg = await api
+      .post('/api/auth/register')
+      .send({ acceptedTerms: true, name: 'No Email', email, password: 'password123' });
+    cleanup.trackUser(reg.body.user.id);
+    expect(reg.status).toBe(201);
+
+    // SMTP_HOST is unset in tests; in production that means nothing is emailed.
+    const errorSpy = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+    vi.stubEnv('NODE_ENV', 'production');
+    try {
+      const resend = await api
+        .post('/api/auth/resend-verification')
+        .set('Authorization', `Bearer ${reg.body.token}`);
+      expect(resend.status).toBe(503);
+      expect(resend.body.error).toMatch(/email/i);
+    } finally {
+      vi.unstubAllEnvs();
+      errorSpy.mockRestore();
+    }
+  });
 });
 
 describe('terms acceptance at sign-up', () => {

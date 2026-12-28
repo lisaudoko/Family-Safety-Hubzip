@@ -2,6 +2,14 @@
 
 _Append newest entries at the top. Format: date, what, why, files, future considerations._
 
+## 2026-12-27 — Resend verification no longer reports a false success
+
+- Reported: "email resend doesn't work". With no `SMTP_HOST` in production, `sendEmailVerificationEmail` only logged "email was NOT sent" and returned, so `POST /api/auth/resend-verification` replied `ok` and the app said "Code Sent".
+- `lib/email.ts`: new `EmailNotConfiguredError`; `sendEmailVerificationEmail` throws it in production when there is no transport (dev/test still log the code). `isProduction` is now read at call time so tests can cover it.
+- `routes/auth.ts`: resend-verification returns **503** "Email isn't available right now" for that error. Registration still swallows it (account creation must not fail). Password-reset is unchanged on purpose (same answer whether or not the email exists).
+- Test added in `auth-flows.test.ts` (stubs `NODE_ENV=production`). **Not run here** (no Postgres); syntax-checked only; CI runs it.
+- If email still doesn't arrive with SMTP set: check the provider accepts `SMTP_FROM` (verified sender/domain), the spam folder, and the 5-per-hour resend limit.
+
 ## 2026-12-27 — Bug sweep fixes: fresh-database boot and missing server address
 
 - **Server** (`startup-migrate.ts`): added `CREATE TABLE IF NOT EXISTS` for the six core tables (`profiles`, `sessions`, `families`, `children`, `family_agreements`, `user_progress`) at the top of the list. They previously existed only via `drizzle-kit push`, so a new/reset database could not boot. No-op on the live DB. Columns added later (`family_code` + unique, `sessions.support_session_id`, `profiles` flags, `family_agreements.acknowledgements`) still come from the existing ALTERs. **Not run against a database here** (no Postgres locally); the CI suite (Postgres service) exercises it.
