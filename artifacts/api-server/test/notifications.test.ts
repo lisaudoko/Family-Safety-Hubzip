@@ -1,5 +1,6 @@
-import { describe, it, expect, afterAll } from 'vitest';
+import { describe, it, expect, afterAll, vi } from 'vitest';
 import { randomUUID } from 'crypto';
+import { logger } from '../src/lib/logger.js';
 import { api, Cleanup, createParentWithFamily, addChildAndLogin, registerDevice, isoDaysAgo } from './helpers.js';
 
 const cleanup = new Cleanup();
@@ -66,6 +67,23 @@ describe('POST /api/notifications/weekly-digest/send', () => {
     const deviceHealth = res.body.digest.devices.find((d: any) => d.name === 'Test Device');
     expect(deviceHealth).toBeDefined();
     expect(deviceHealth.stale).toBe(true); // device never sent a heartbeat
+  });
+
+  it('reports an error (not success) in production when no mail server is configured', async () => {
+    const parent = await createParentWithFamily(cleanup, 'notif-nosmtp');
+    const errorSpy = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+    vi.stubEnv('NODE_ENV', 'production');
+    try {
+      const res = await api
+        .post('/api/notifications/weekly-digest/send')
+        .set('Authorization', `Bearer ${parent.token}`)
+        .send({});
+      expect(res.status).toBe(503);
+      expect(res.body.error).toMatch(/email/i);
+    } finally {
+      vi.unstubAllEnvs();
+      errorSpy.mockRestore();
+    }
   });
 
   it('returns 403 for a child role', async () => {

@@ -5,7 +5,12 @@ import { profilesTable, devicesTable, childrenTable } from '@workspace/db';
 import { eq } from 'drizzle-orm';
 import { requireAuth, requireParent, type AuthRequest } from '../lib/auth-middleware.js';
 import { getScreenTimeSummary, getActivitySummary, type DateRange } from '../lib/analytics.js';
-import { sendWeeklyDigestEmail, type WeeklyDigestData } from '../lib/email.js';
+import {
+  sendWeeklyDigestEmail,
+  EmailNotConfiguredError,
+  EmailSendError,
+  type WeeklyDigestData,
+} from '../lib/email.js';
 import { isDeviceStale } from '../lib/deviceStatus.js';
 
 const router = Router();
@@ -113,7 +118,20 @@ router.post(
       const from = new Date(to.getTime() - DIGEST_RANGE_DAYS * 24 * 60 * 60 * 1000);
       const data = await buildWeeklyDigestData(req.familyId, { from, to });
 
-      await sendWeeklyDigestEmail(parent.email, data);
+      try {
+        await sendWeeklyDigestEmail(parent.email, data);
+      } catch (sendErr) {
+        // Say what happened instead of a bare 500 (details are in the server log).
+        if (sendErr instanceof EmailNotConfiguredError) {
+          res.status(503).json({ error: "Email isn't available right now. Please try again later." });
+          return;
+        }
+        if (sendErr instanceof EmailSendError) {
+          res.status(502).json({ error: "We couldn't send the email. Please try again later." });
+          return;
+        }
+        throw sendErr;
+      }
 
       res.json({ sent: true, to: parent.email, digest: data });
     } catch (err) {

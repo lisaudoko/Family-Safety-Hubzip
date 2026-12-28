@@ -2,6 +2,14 @@
 
 _Append newest entries at the top. Format: date, what, why, files, future considerations._
 
+## 2026-12-28 — Email failures now explain themselves (digest + verification resend returned "Internal server error")
+
+- Reported: "Send weekly digest" and "Resend code" both showed "Internal server error". With SMTP set, a provider rejection (bad login, unverified/mismatched sender, wrong port/TLS pair) threw a raw nodemailer error into the generic 500 handler.
+- `lib/email.ts`: new `EmailSendError`; all three senders go through `deliver()`, which logs the SMTP `code`/`command`/`responseCode`/`response` (never credentials) as `SMTP send failed` and throws `EmailSendError`. Transport now has connection/greeting/socket timeouts (10s/10s/20s) so an unreachable server fails fast instead of hanging. The weekly digest also throws `EmailNotConfiguredError` in production with no transport (same false-success bug as verification).
+- Routes: digest and resend-verification return **503** "Email isn't available right now" (not configured) or **502** "We couldn't send the email" (provider failed). Password reset unchanged on purpose. Registration still swallows email errors.
+- Test added in `notifications.test.ts` (production + no SMTP → 503). Not run here (no Postgres); syntax-checked only; CI runs it.
+- Next step for the owner: read the `SMTP send failed` log line after republishing. Hostinger checklist: `SMTP_USER` = full mailbox address, `SMTP_FROM` = same address, port 465 ↔ `SMTP_SECURE=true` (587 ↔ `false`), mailbox password (not the hPanel password), secrets on the deployment, then republish.
+
 ## 2026-12-28 — Fix: Learn tab empty on a fresh/production database
 
 - **Cause**: courses, lessons, quizzes, quiz questions, badges and weekly tips were only inserted by two manual scripts (`lib/db/scripts/seed-*.ts`). Nothing ran them against the production database, so `GET /api/curriculum` returned `courses: []`. (Challenges, assessments and agreement rules were already auto-seeded at startup.)

@@ -14,7 +14,12 @@ import {
 } from '@workspace/db';
 import { and, desc, eq, gt, isNull, ne } from 'drizzle-orm';
 import { requireAuth, type AuthRequest } from '../lib/auth-middleware.js';
-import { sendPasswordResetEmail, sendEmailVerificationEmail, EmailNotConfiguredError } from '../lib/email.js';
+import {
+  sendPasswordResetEmail,
+  sendEmailVerificationEmail,
+  EmailNotConfiguredError,
+  EmailSendError,
+} from '../lib/email.js';
 import { logAuditEvent } from '../lib/audit.js';
 import { logger } from '../lib/logger.js';
 import { hashToken } from '../lib/session-token.js';
@@ -635,6 +640,10 @@ router.post(
         // tell the parent to check an inbox that will stay empty.
         if (sendErr instanceof EmailNotConfiguredError) {
           res.status(503).json({ error: "Email isn't available right now. Please try again later." });
+          return;
+        }
+        if (sendErr instanceof EmailSendError) {
+          res.status(502).json({ error: "We couldn't send the email. Please try again later." });
           return;
         }
         throw sendErr;
