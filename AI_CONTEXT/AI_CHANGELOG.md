@@ -2,6 +2,16 @@
 
 _Append newest entries at the top. Format: date, what, why, files, future considerations._
 
+## 2026-12-28 — Fix: Learn tab empty on a fresh/production database
+
+- **Cause**: courses, lessons, quizzes, quiz questions, badges and weekly tips were only inserted by two manual scripts (`lib/db/scripts/seed-*.ts`). Nothing ran them against the production database, so `GET /api/curriculum` returned `courses: []`. (Challenges, assessments and agreement rules were already auto-seeded at startup.)
+- **Fix**: the data moved into the shared db package (`lib/db/src/seed/curriculum-data.ts`, `tips-data.ts`, via `git mv` so history follows) with `seedCurriculum(db, force?)` and `seedWeeklyTips(db, force?)` in `lib/db/src/seed/index.ts` (re-exported from `@workspace/db`). `seedContentIfEmpty()` now calls them: seeds only when the table is empty, one transaction, `onConflictDoNothing`, never overwrites edited rows. The old `seed:curriculum` / `seed:tips` scripts are thin wrappers (force mode).
+- **Mobile**: `useCurriculum` now returns `error`; the Learn empty state says "Loading…", "couldn't reach the server", or "no courses available" instead of always blaming the internet connection.
+- **Config**: `expo-router` `origin` in `app.json` set to the production domain (was `replit.com`).
+- **Test**: `content.test.ts` checks `/api/curriculum` returns ≥ 9 courses with lessons and badges, and that re-seeding doesn't duplicate. Not run here (no Postgres); the data files were typechecked standalone with `tsc --strict`, mobile typecheck clean. The `seed/index.ts` insert calls are untested against drizzle's types locally (lib/db deps missing on this machine) — CI typecheck is the check.
+- **To apply on production**: pull `main` in Replit and republish; on boot the server logs `seeded curriculum` / `seeded weekly tips`.
+- Verified already fixed: "Block Safari" → "Block Search Engines" wording (Notes.md).
+
 ## 2026-12-27 — Resend verification no longer reports a false success
 
 - Reported: "email resend doesn't work". With no `SMTP_HOST` in production, `sendEmailVerificationEmail` only logged "email was NOT sent" and returned, so `POST /api/auth/resend-verification` replied `ok` and the app said "Code Sent".

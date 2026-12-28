@@ -1,5 +1,5 @@
 import { db } from '@workspace/db';
-import { agreementRulesTable, assessmentQuestionsTable, assessmentsTable, challengesTable } from '@workspace/db';
+import { agreementRulesTable, assessmentQuestionsTable, assessmentsTable, challengesTable, seedCurriculum, seedWeeklyTips } from '@workspace/db';
 import { sql } from 'drizzle-orm';
 import type { PgTable } from 'drizzle-orm/pg-core';
 import { AGREEMENT_RULE_SEED, ASSESSMENT_SEED, CHALLENGE_SEED } from '../data/content-data.js';
@@ -11,12 +11,19 @@ async function isEmpty(table: PgTable): Promise<boolean> {
 }
 
 /**
- * Inserts the initial challenges, assessments and agreement rules when their
- * tables are empty (first deploy). Idempotent and safe if two servers boot at
+ * Inserts the initial curriculum, weekly tips, challenges, assessments and agreement
+ * rules when their tables are empty (first deploy). Idempotent and safe if two servers boot at
  * once (onConflictDoNothing). Never overwrites rows, so content edited in the
  * database stays as edited.
  */
 export async function seedContentIfEmpty(): Promise<void> {
+  // Courses, lessons, quizzes, badges and weekly tips. These used to be loaded only
+  // by manual scripts, so a new database (e.g. production) showed an empty Learn tab.
+  const courseCount = await seedCurriculum(db);
+  if (courseCount > 0) logger.info({ count: courseCount }, 'seeded curriculum');
+  const tipCount = await seedWeeklyTips(db);
+  if (tipCount > 0) logger.info({ count: tipCount }, 'seeded weekly tips');
+
   if (await isEmpty(challengesTable)) {
     await db
       .insert(challengesTable)

@@ -1,15 +1,14 @@
 /**
- * One-time idempotent curriculum seed script.
+ * Seed data for the curriculum: badges, courses, lessons, quizzes and quiz questions.
  *
- * Migrates the legacy hard-coded content from artifacts/mobile/data/seed.ts (since deleted; see git history) into the
- * new courses/lessons/quizzes/quiz_questions/badges tables, preserving exact legacy ids
- * (live user_progress rows reference them), and authors new curriculum content per the
- * approved expansion plan (Teen Digital Preparation, Parent Digital Education, Family
- * Connection, and an AI Safety expansion on course c5).
+ * Migrated from the legacy hard-coded content in artifacts/mobile/data/seed.ts (since
+ * deleted; see git history), preserving the exact legacy ids (live user_progress rows
+ * reference them), plus the expansion courses (Teen Digital Preparation, Parent Digital
+ * Education, Family Connection, and the AI Safety expansion on course c5).
  *
- * Run with: pnpm --filter @workspace/db seed:curriculum
+ * Inserted by seedCurriculumIfEmpty() in ./index.ts, which the API server runs at
+ * startup when the courses table is empty, and by `pnpm --filter @workspace/db seed:curriculum`.
  */
-import { db, pool, coursesTable, lessonsTable, quizzesTable, quizQuestionsTable, badgesTable } from "@workspace/db";
 
 // ── shared types ─────────────────────────────────────────────────────────────
 
@@ -100,7 +99,7 @@ function estMinutes(duration: string): number {
 
 // ── badges (legacy 22 + 3 new) ──────────────────────────────────────────────
 
-const badges: BadgeRow[] = [
+export const badges: BadgeRow[] = [
   { id: "b1", title: "First Steps", description: "Completed your first lesson in Digital Village.", icon_name: "award", color: "#F5A623", condition: "complete_first_lesson" },
   { id: "b2", title: "Knowledge Seeker", description: "Completed 5 lessons.", icon_name: "book", color: "#4A90A4", condition: "complete_5_lessons" },
   { id: "b3", title: "Digital Scholar", description: "Completed all 8 core lessons.", icon_name: "book-open", color: "#7B5EA7", condition: "complete_8_lessons" },
@@ -130,7 +129,7 @@ const badges: BadgeRow[] = [
 
 // ── courses (legacy 8 + 3 new) ──────────────────────────────────────────────
 
-const courses: CourseRow[] = [
+export const courses: CourseRow[] = [
   { id: "c1", title: "Cyberbullying Prevention", category: "Safety", description: "Help your child recognize, respond to, and recover from cyberbullying. Learn practical strategies for building digital resilience.", duration: "25 min", level: "beginner", icon_name: "shield", color: "#4A90A4", is_premium: false, audience: "parent", sort_order: 0 },
   { id: "c2", title: "Online Scam Awareness", category: "Safety", description: "Teach your family to spot phishing, fraud, and digital scams before they cause harm. Real examples and practical defense strategies.", duration: "20 min", level: "beginner", icon_name: "alert-triangle", color: "#E07B39", is_premium: false, audience: "parent", sort_order: 1 },
   { id: "c3", title: "Social Media Readiness", category: "Social", description: "Is your child ready for social media? Navigate platform age limits, privacy settings, and healthy usage patterns together.", duration: "30 min", level: "intermediate", icon_name: "share-2", color: "#7B5EA7", is_premium: false, audience: "parent", sort_order: 2 },
@@ -159,7 +158,7 @@ const legacyDefaults = {
   badge_id: null as string | null,
 };
 
-const lessons: LessonRow[] = [
+export const lessons: LessonRow[] = [
   // ── c1: Cyberbullying Prevention ──────────────────────────────────────────
   {
     id: "c1l0", course_id: "c1", sort_order: 0, title: "What Is Cyberbullying — And How to Stop It",
@@ -199,7 +198,7 @@ const lessons: LessonRow[] = [
   },
 ];
 
-const c2c8Lessons: LessonRow[] = [
+export const c2c8Lessons: LessonRow[] = [
   // ── c2: Online Scam Awareness ────────────────────────────────────────────
   {
     id: "c2l0", course_id: "c2", sort_order: 0, title: "Scams, Schemes & Digital Traps", difficulty: "beginner", ...legacyDefaults,
@@ -348,7 +347,7 @@ const c2c8Lessons: LessonRow[] = [
   },
 ];
 
-const c5c8Lessons: LessonRow[] = [
+export const c5c8Lessons: LessonRow[] = [
   // ── c5: AI Safety & Literacy ─────────────────────────────────────────────
   {
     id: "c5l0", course_id: "c5", sort_order: 0, title: "AI in Your Child's World: Opportunities and Risks", difficulty: "intermediate", ...legacyDefaults,
@@ -543,7 +542,7 @@ const c5c8Lessons: LessonRow[] = [
   },
 ];
 
-const c9c11Lessons: LessonRow[] = [
+export const c9c11Lessons: LessonRow[] = [
   // ── c9: Teen Digital Preparation ─────────────────────────────────────────
   {
     id: "c9l0", course_id: "c9", sort_order: 0, title: "Growing Independence: Trust, Autonomy, and Digital Freedom", difficulty: "intermediate", ...legacyDefaults,
@@ -692,7 +691,7 @@ const c9c11Lessons: LessonRow[] = [
 
 // ── quizzes (c1–c4 lessons flagged has_quiz: true) ──────────────────────────
 
-const quizzes: QuizRow[] = [
+export const quizzes: QuizRow[] = [
   { id: "c1l0-quiz", lesson_id: "c1l0" },
   { id: "c1l1-quiz", lesson_id: "c1l1" },
   { id: "c1l2-quiz", lesson_id: "c1l2" },
@@ -715,7 +714,7 @@ const quizzes: QuizRow[] = [
   { id: "c11l2-quiz", lesson_id: "c11l2" },
 ];
 
-const quizQuestions: QuizQuestionRow[] = [
+export const quizQuestions: QuizQuestionRow[] = [
   // c1l0
   { id: "c1l0q1", quiz_id: "c1l0-quiz", sort_order: 0, question: "What makes cyberbullying different from someone being rude to you once online?", options: ["Cyberbullying only happens on social media", "Cyberbullying is a repeated pattern of harmful behavior", "Cyberbullying always involves physical threats", "Cyberbullying only counts if it happens at school"], correct_index: 1, explanation: "The key distinction is repetition. A one-time rude comment, while hurtful, is not cyberbullying. Cyberbullying is a sustained, repeated pattern of behavior intended to harm, embarrass, or threaten." },
   { id: "c1l0q2", quiz_id: "c1l0-quiz", sort_order: 1, question: "Your child tells you they are being cyberbullied. What should you do FIRST?", options: ["Call the school immediately", "Take the device away so they cannot be reached", "Take screenshots to document the evidence before blocking anyone", "Contact the bully's parents"], correct_index: 2, explanation: "Evidence documentation always comes first. Once you block a user, you may lose access to the evidence. Screenshots give you what you need to report to the platform, school, or authorities." },
@@ -777,28 +776,4 @@ const quizQuestions: QuizQuestionRow[] = [
   { id: "c11l2q1", quiz_id: "c11l2-quiz", sort_order: 0, question: "What does research on parental influence over children's screen habits consistently show?", options: ["What parents say matters far more than what they do", "What parents do matters more than what they say — children model observed behavior, not just instructions", "Parental behavior has no measurable effect on children's habits", "Only the rules that are written down count"], correct_index: 1, explanation: "Studies consistently find that parental screen behavior is the strongest predictor of children's screen behavior — children whose parents use devices at the dinner table are far more likely to do the same themselves, regardless of the rules stated." },
 ];
 
-async function main() {
-  const allLessons = [...lessons, ...c2c8Lessons, ...c5c8Lessons, ...c9c11Lessons];
-
-  await db.insert(badgesTable).values(badges).onConflictDoNothing({ target: badgesTable.id });
-  console.log(`Seeded ${badges.length} badges.`);
-
-  await db.insert(coursesTable).values(courses).onConflictDoNothing({ target: coursesTable.id });
-  console.log(`Seeded ${courses.length} courses.`);
-
-  await db.insert(lessonsTable).values(allLessons).onConflictDoNothing({ target: lessonsTable.id });
-  console.log(`Seeded ${allLessons.length} lessons.`);
-
-  await db.insert(quizzesTable).values(quizzes).onConflictDoNothing({ target: quizzesTable.id });
-  console.log(`Seeded ${quizzes.length} quizzes.`);
-
-  await db.insert(quizQuestionsTable).values(quizQuestions).onConflictDoNothing({ target: quizQuestionsTable.id });
-  console.log(`Seeded ${quizQuestions.length} quiz questions.`);
-
-  await pool.end();
-}
-
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+export const allLessons: LessonRow[] = [...lessons, ...c2c8Lessons, ...c5c8Lessons, ...c9c11Lessons];

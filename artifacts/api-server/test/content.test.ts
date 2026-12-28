@@ -45,3 +45,20 @@ describe('GET /api/content', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 });
+
+describe('curriculum seeding', () => {
+  it('seeds courses, lessons, quizzes and badges so a fresh database has a Learn tab', async () => {
+    await seedContentIfEmpty();
+    const parent = await createParentWithFamily(cleanup, 'curriculum-p');
+    const res = await api.get('/api/curriculum').set(auth(parent.token));
+    expect(res.status).toBe(200);
+    expect(res.body.courses.length).toBeGreaterThanOrEqual(9);
+    expect(res.body.courses[0].lessons.length).toBeGreaterThan(0);
+    expect(res.body.badges.length).toBeGreaterThan(0);
+
+    // Running the seed again must not duplicate anything.
+    await seedContentIfEmpty();
+    const again = await api.get('/api/curriculum').set(auth(parent.token));
+    expect(again.body.courses.length).toBe(res.body.courses.length);
+  });
+});

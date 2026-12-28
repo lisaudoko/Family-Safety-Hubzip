@@ -28,7 +28,7 @@ export default function LearnScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { progress } = useFamily();
-  const { courses: COURSES } = useCurriculum();
+  const { courses: COURSES, isLoading: coursesLoading, error: coursesError } = useCurriculum();
   const { challenges: CHALLENGES } = useContent();
   const [activeTab, setActiveTab] = useState<TabKey>("Courses");
   const [activeCategory, setActiveCategory] = useState<string>("All");
@@ -106,7 +106,15 @@ export default function LearnScreen() {
             <EmptyState
               icon="book-open"
               title="No courses here yet"
-              subtitle={COURSES.length === 0 ? "Connect to the internet to load lessons. They'll be saved on this phone afterwards." : "Try a different category to find more courses."}
+              subtitle={
+                COURSES.length > 0
+                  ? "Try a different category to find more courses."
+                  : coursesLoading
+                    ? "Loading courses…"
+                    : coursesError
+                      ? "We couldn't reach the server. Check your connection, then close and reopen the app."
+                      : "No courses are available right now. Please check back soon."
+              }
             />
           ) : (
             filteredCourses.map(course => (

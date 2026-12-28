@@ -10,6 +10,8 @@ interface CurriculumState {
   courses: Course[];
   badges: Badge[];
   isLoading: boolean;
+  /** The last attempt to reach the server failed (so empty courses means "couldn't load", not "none exist"). */
+  error: boolean;
 }
 
 function toCourses(apiCourses: ApiFullCourse[]): Course[] {
@@ -25,7 +27,7 @@ let cachedState: CurriculumState | null = null;
 export function useCurriculum(): CurriculumState {
   const { user, isAuthenticated } = useAuth();
   const [state, setState] = useState<CurriculumState>(
-    cachedState ?? { courses: [], badges: [], isLoading: true },
+    cachedState ?? { courses: [], badges: [], isLoading: true, error: false },
   );
   // Reload whenever the signed-in user changes. These hooks are also used by
   // providers that mount before sign-in, so "load once" would leave them empty.
@@ -39,17 +41,17 @@ export function useCurriculum(): CurriculumState {
     (async () => {
       // Offline-only accounts have no server to ask until they sync.
       if (!isAuthenticated || !user?.id || user.id.startsWith("local_")) {
-        const next = { courses: [], badges: [], isLoading: false };
+        const next = { courses: [], badges: [], isLoading: false, error: false };
         setState(next);
         return;
       }
 
-      setState((s) => ({ ...s, isLoading: true }));
+      setState((s) => ({ ...s, isLoading: true, error: false }));
       try {
         const cached = await AsyncStorage.getItem(CACHE_KEY);
         if (cached) {
           const parsed = JSON.parse(cached) as { courses: Course[]; badges: Badge[] };
-          const next = { courses: parsed.courses, badges: parsed.badges, isLoading: true };
+          const next = { courses: parsed.courses, badges: parsed.badges, isLoading: true, error: false };
           cachedState = next;
           setState(next);
         }
@@ -61,14 +63,14 @@ export function useCurriculum(): CurriculumState {
         const { courses: apiCourses, badges: apiBadges } = await apiGetCurriculum();
         const courses = toCourses(apiCourses);
         const badges = toBadges(apiBadges);
-        const next = { courses, badges, isLoading: false };
+        const next = { courses, badges, isLoading: false, error: false };
         cachedState = next;
         setState(next);
         await AsyncStorage.setItem(CACHE_KEY, JSON.stringify({ courses, badges }));
       } catch {
-        // Network failure: keep whatever we loaded from cache, just stop
-        // showing a loading state.
-        setState(s => ({ ...s, isLoading: false }));
+        // Network or server failure: keep whatever we loaded from cache, stop
+        // showing a loading state, and flag it so screens can say why it's empty.
+        setState(s => ({ ...s, isLoading: false, error: true }));
       }
     })();
   }, [isAuthenticated, user?.id]);

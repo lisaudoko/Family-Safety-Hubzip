@@ -1,12 +1,10 @@
 /**
- * One-time idempotent weekly-tips seed script.
+ * Seed data for the weekly tips (ids wt1-wt8), migrated from the legacy hard-coded
+ * WEEKLY_TIPS in artifacts/mobile/data/seed.ts (since deleted; see git history).
  *
- * Migrates the legacy hard-coded WEEKLY_TIPS from artifacts/mobile/data/seed.ts (since deleted; see git history) into
- * the weekly_tips table, preserving exact legacy ids (wt1-wt8) and order.
- *
- * Run with: pnpm --filter @workspace/db seed:tips
+ * Inserted by seedWeeklyTipsIfEmpty() in ./index.ts at API startup when the table is
+ * empty, and by `pnpm --filter @workspace/db seed:tips`.
  */
-import { db, pool, weeklyTipsTable } from "@workspace/db";
 
 interface TipRow {
   id: string;
@@ -17,7 +15,7 @@ interface TipRow {
   sort_order: number;
 }
 
-const tips: TipRow[] = [
+export const tips: TipRow[] = [
   {
     id: "wt1",
     title: "Start With Curiosity, Not Control",
@@ -83,14 +81,3 @@ const tips: TipRow[] = [
     sort_order: 7,
   },
 ];
-
-async function main() {
-  await db.insert(weeklyTipsTable).values(tips).onConflictDoNothing({ target: weeklyTipsTable.id });
-  console.log(`Seeded ${tips.length} weekly tips.`);
-  await pool.end();
-}
-
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
