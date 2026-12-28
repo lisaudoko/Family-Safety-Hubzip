@@ -63,6 +63,17 @@ async function apiFetch<T = unknown>(
   };
   if (token) headers["Authorization"] = `Bearer ${token}`;
 
+  // A release build with no server address can never work. Fail loudly instead
+  // of sending a relative URL, which looks like "offline" and silently drops
+  // sign-up/login into a local-only account that never syncs. The wording must
+  // not contain "network"/"fetch"/"timeout" (AuthContext treats those as offline).
+  if (!__DEV__ && Platform.OS !== "web" && !getBase()) {
+    throw new ApiError(
+      "This version of the app isn't connected to its server. Please install the latest update.",
+      0,
+    );
+  }
+
   const url = `${getBase()}/api${path}`;
   const res = await fetch(url, { ...options, headers });
 
