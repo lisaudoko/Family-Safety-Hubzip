@@ -22,7 +22,9 @@ interface ContentState {
 
 const EMPTY = { challenges: [], assessments: [], agreementRules: [] };
 
+// Parent and child catalogues differ, so memory and device caches are per user.
 let cachedState: ContentState | null = null;
+let cachedFor: string | null = null;
 
 /**
  * Challenges, self-assessments and agreement rules from the server (cached on
@@ -32,7 +34,9 @@ let cachedState: ContentState | null = null;
  */
 export function useContent(): ContentState {
   const { user, isAuthenticated } = useAuth();
-  const [state, setState] = useState<ContentState>(cachedState ?? { ...EMPTY, isLoading: true });
+  const [state, setState] = useState<ContentState>(
+    cachedState && cachedFor === (user?.id ?? null) ? cachedState : { ...EMPTY, isLoading: true },
+  );
   // Reload whenever the signed-in user changes. These hooks are also used by
   // providers that mount before sign-in, so "load once" would leave them empty.
   const loadedForRef = useRef<string | null | undefined>(undefined);
@@ -41,6 +45,13 @@ export function useContent(): ContentState {
     const key = isAuthenticated && user?.id ? user.id : null;
     if (loadedForRef.current === key) return;
     loadedForRef.current = key;
+    const cacheKey = `${CACHE_KEY}_${key ?? "anon"}`;
+    // Never show the previous user's content while this one loads.
+    if (cachedFor !== key) {
+      cachedState = null;
+      cachedFor = key;
+      setState({ ...EMPTY, isLoading: true });
+    }
 
     (async () => {
       // Offline-only accounts have no server to ask until they sync.
@@ -52,7 +63,7 @@ export function useContent(): ContentState {
 
       setState((s) => ({ ...s, isLoading: true }));
       try {
-        const cached = await AsyncStorage.getItem(CACHE_KEY);
+        const cached = await AsyncStorage.getItem(cacheKey);
         if (cached) {
           const parsed = JSON.parse(cached) as Omit<ContentState, "isLoading">;
           const next = { ...EMPTY, ...parsed, isLoading: true };
@@ -74,7 +85,7 @@ export function useContent(): ContentState {
         cachedState = next;
         setState(next);
         await AsyncStorage.setItem(
-          CACHE_KEY,
+          cacheKey,
           JSON.stringify({ challenges: next.challenges, assessments: next.assessments, agreementRules: next.agreementRules }),
         );
       } catch {

@@ -59,5 +59,6 @@ _Add entries when features complete: feature, date, files, notes. Historical ent
 - **Device tracking & analytics** — `routes/devices.ts`, `routes/analytics.ts`, `routes/dashboard.ts`, `lib/deviceSync.ts`. Registration, heartbeats, events, parent dashboard.
 - **AI Coach** — `routes/coach.ts`, `context/CoachContext.tsx`, coach tab + history. 10-message free limit via `coach_usage`.
 - **Billing** — `routes/billing.ts`, `subscriptions` table, subscription screen. Stripe checkout/portal/webhook.
+- **Kid content** — `lib/db/src/seed/kid-content*.ts`, `api-server/src/lib/content-scope.ts`. Audience/age-band-scoped courses, lessons, quizzes, challenges and assessments for children (6-9, 10-13, 14-17); child accounts never see parent content.
 - **Notifications** — `routes/notifications.ts`. Weekly digest email, 5/hr rate limit.
 - **Accessibility** — `context/AccessibilityContext.tsx`, `hooks/useColors.ts`. Light/dark/system, high contrast, reduce motion.

@@ -2,6 +2,17 @@
 
 _Append newest entries at the top. Format: date, what, why, files, future considerations._
 
+## 2026-12-28 — Kid-specific lessons, challenges and assessments, by age band
+
+- **Problem**: every course, lesson, challenge and assessment was written for parents, and a child account saw the same catalogue.
+- **Model**: `audience` (`parent`/`child`/`both`) + `age_band` (`6-9`/`10-13`/`14-17`, null = all bands) now exist on `courses` (age_band new), `challenges` and `assessments` (both new). Lessons already had `audience`/`age_range`. Startup migration adds the columns idempotently (placed after the table CREATEs).
+- **Visibility rule** (`api-server/src/lib/content-scope.ts`): a child (age band read from `children.age_band`, the child profile id = children id) sees only `audience='child'` rows for their own band; parents (and support sessions) see `parent`/`both`. Applied to `GET /api/curriculum`, `/api/content`, `/api/courses`, `/api/courses/:id`, `/api/lessons/:id` and `/api/lessons/:id/quiz` (the by-id routes 404 for the wrong audience/band). Note: the parent course "Family Connection" (`both`) is therefore no longer shown to children; it was parent-voiced.
+- **Content**: 9 courses (3 per band, the third per band premium), 27 lessons each with a 3-question quiz (81 questions, answer positions spread by `placeAnswer`), 9 challenges, 3 self-check assessments (6 questions each). Authored in `lib/db/src/seed/kid-content-{6-9,10-13,14-17}.ts` (+ `kid-content-types.ts`, builder `kid-content.ts`). Ids are stable: `kb{1,2,3}c{n}`, `...l{n}`, `...ch{n}`, `...as1`. 14-17 content covers consent/image law, grooming, sextortion (Take It Down, CyberTipline, 988) and scams in a non-graphic way. **Have a child-safety/education reviewer read it before release.**
+- **Seeding**: `seedKidContent()` (lib/db seed/index.ts) is additive (onConflictDoNothing), runs on every boot at the END of `seedContentIfEmpty()` (it must come after the empty-table seeding of challenges/assessments). Existing production databases pick the content up on the next deploy; edited rows are never overwritten.
+- **Mobile**: curriculum/content hooks key their in-memory and AsyncStorage caches per user (a parent's catalogue can no longer flash in a child's account); Assessments panel, challenge screen and Learn tab use child wording when `user.role === "child"`.
+- **Tests** (`content.test.ts`, `addChildAndLogin` gained an `ageBand` arg): parent sees no kid rows; each band's child sees exactly its 3 courses/3 challenges/1 assessment; by-id guards 404; seeding is idempotent. Not run here (no Postgres, lib/db deps unresolvable); syntax-checked and the content data was validated by a script (ids unique, answer indexes valid, categories valid). CI must confirm.
+- Not done: kid badges, parent-facing preview of kid lessons, interactive activities/scenarios for kids, audio/illustrations for the 6-9 band.
+
 ## 2026-12-28 — Email failures now explain themselves (digest + verification resend returned "Internal server error")
 
 - Reported: "Send weekly digest" and "Resend code" both showed "Internal server error". With SMTP set, a provider rejection (bad login, unverified/mismatched sender, wrong port/TLS pair) threw a raw nodemailer error into the generic 500 handler.

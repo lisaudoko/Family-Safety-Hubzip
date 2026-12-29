@@ -110,6 +110,7 @@ _Note: auth is opaque UUID session tokens, not JWT. An `admin` role now exists, 
 - [ ] Review existing modules (9 courses / 64 lessons seed snapshot; DB is the served source)
 - [ ] Identify + create missing lessons (dual-source decision resolved: DB only, 2026-12-09)
 - [ ] Verify lesson progression
+- [x] Kid-specific content per age band (2026-12-28): 9 courses / 27 lessons / 9 challenges / 3 assessments, served only to child accounts of that band. **Needs approval/decisions:** (1) a child-safety or education reviewer should read the 14-17 courses (consent, grooming, sextortion) and the 6-9 wording before release; (2) kid badges and a parent-side preview of what their child is learning are not built; (3) the 6-9 band could use audio read-aloud and illustrations; (4) should children also see the parent "Family Connection" course (currently hidden from them)?
 - [x] Track child learning progress (`user_progress`)
 - [x] Connect education progress to parent dashboard — _completed 2026-07-11: `GET /api/dashboard/children/:childId` and `/api/analytics/education` already surfaced education *activity* (completion events/counts) as of 2026-07-10; new `GET /api/dashboard/children/:childId/progress` now also surfaces detailed progress state (course completion %, earned badges, assessment score) from `user_progress`, family-scoped/404-on-cross-family like the sibling dashboard route. Mobile: `apiGetChildProgress()` + `useChildProgress` hook added, but not yet wired into a screen — see `AI_CHANGELOG.md` for the open UI-wiring follow-up._
 

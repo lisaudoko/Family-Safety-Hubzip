@@ -115,7 +115,9 @@ export default function ChallengeDetailScreen() {
               {isComplete ? "All steps complete!" : `${doneCount} of ${totalSteps} steps done`}
             </Body>
             <Caption color={colors.mutedForeground}>
-              {isComplete ? "Great job finishing this challenge together." : "Check off each step as your family completes it."}
+              {user?.role === "child"
+                ? (isComplete ? "Awesome work! You finished this challenge." : "Check off each step as you finish it.")
+                : (isComplete ? "Great job finishing this challenge together." : "Check off each step as your family completes it.")}
             </Caption>
           </View>
         </Card>
@@ -175,7 +177,9 @@ export default function ChallengeDetailScreen() {
       <Card variant="flat" style={[styles.whyCard, { backgroundColor: colors.secondary }]}>
         <H3 style={{ marginBottom: 0 }}>Why This Matters</H3>
         <Caption color={colors.mutedForeground}>
-          Family challenges work because they create shared experiences and memories that strengthen your family culture around technology. Research shows families that actively discuss and practice healthy tech habits build more resilient children.
+          {user?.role === "child"
+            ? "Trying things for real is the best way to learn. Every step you finish makes you a smarter, safer person online."
+            : "Family challenges work because they create shared experiences and memories that strengthen your family culture around technology. Research shows families that actively discuss and practice healthy tech habits build more resilient children."}
         </Caption>
       </Card>
 

@@ -1,5 +1,5 @@
 import { db } from '@workspace/db';
-import { agreementRulesTable, assessmentQuestionsTable, assessmentsTable, challengesTable, seedCurriculum, seedWeeklyTips } from '@workspace/db';
+import { agreementRulesTable, assessmentQuestionsTable, assessmentsTable, challengesTable, seedCurriculum, seedKidContent, seedWeeklyTips } from '@workspace/db';
 import { sql } from 'drizzle-orm';
 import type { PgTable } from 'drizzle-orm/pg-core';
 import { AGREEMENT_RULE_SEED, ASSESSMENT_SEED, CHALLENGE_SEED } from '../data/content-data.js';
@@ -96,4 +96,11 @@ export async function seedContentIfEmpty(): Promise<void> {
       .onConflictDoNothing();
     logger.info({ count: AGREEMENT_RULE_SEED.length }, 'seeded agreement rules');
   }
+
+  // Must run AFTER the parent seeding above: those blocks seed only into empty
+  // tables, and kid rows would otherwise make challenges/assessments look non-empty
+  // on a brand-new database. Idempotent; runs on every boot so existing databases
+  // pick the kid content up on deploy.
+  const kidCourses = await seedKidContent(db);
+  if (kidCourses > 0) logger.info({ count: kidCourses }, 'seeded kid content');
 }

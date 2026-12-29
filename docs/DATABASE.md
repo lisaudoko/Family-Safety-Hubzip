@@ -2,6 +2,10 @@
 
 PostgreSQL (Replit) + Drizzle ORM. Schema source of truth: `lib/db/src/schema/index.ts`. Connection: `pg` Pool via `DATABASE_URL` (`lib/db/src/index.ts`).
 
+## Kid content columns (added 2026-12-28)
+
+`courses.age_band`, `challenges.audience`/`age_band` and `assessments.audience`/`age_band` (all additive; `audience` defaults to `parent`, `age_band` null = every band). `lessons` already had `audience`/`age_range`. Child rows use ids `kb{1,2,3}...`. See `artifacts/api-server/src/lib/content-seed.ts` and `api-server/src/lib/content-scope.ts` for seeding and the visibility rule.
+
 ## Conventions
 
 - Text primary keys; UUIDs generated in application code (works offline — client can mint IDs pre-sync).

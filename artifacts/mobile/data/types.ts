@@ -51,6 +51,10 @@ export interface Course {
   iconName: string;
   color: string;
   isPremium: boolean;
+  /** "parent" | "child" | "both". Children only ever receive "child" courses. */
+  audience?: string;
+  /** For child courses: the age band it is written for ("6-9" | "10-13" | "14-17"). */
+  ageBand?: string | null;
   lessons: Lesson[];
   quizzes: Quiz[];
 }

@@ -62,3 +62,78 @@ describe('curriculum seeding', () => {
     expect(again.body.courses.length).toBe(res.body.courses.length);
   });
 });
+
+describe('kid-specific content', () => {
+  type Course = { id: string; audience: string; ageBand: string | null; lessons: { id: string; hasQuiz: boolean }[]; quizzes: unknown[] };
+
+  it('gives parents only the parent catalogue, with no kid courses, challenges or assessments', async () => {
+    await seedContentIfEmpty();
+    const parent = await createParentWithFamily(cleanup, 'kid-vis-p');
+    const cur = await api.get('/api/curriculum').set(auth(parent.token));
+    const courses = cur.body.courses as Course[];
+    expect(courses.some((c) => c.id.startsWith('kb'))).toBe(false);
+    expect(courses.every((c) => c.audience !== 'child')).toBe(true);
+    const content = await api.get('/api/content').set(auth(parent.token));
+    expect(content.body.challenges.some((c: { id: string }) => c.id.startsWith('kb'))).toBe(false);
+    expect(content.body.assessments.some((a: { id: string }) => a.id.startsWith('kb'))).toBe(false);
+  });
+
+  it.each([
+    ['6-9', 'kb1'],
+    ['10-13', 'kb2'],
+    ['14-17', 'kb3'],
+  ] as const)('gives a %s child only kid content for their own age band', async (band, prefix) => {
+    await seedContentIfEmpty();
+    const parent = await createParentWithFamily(cleanup, `kid-vis-${prefix}`);
+    const child = await addChildAndLogin(cleanup, parent, `kid-${prefix}`, band);
+
+    const cur = await api.get('/api/curriculum').set(auth(child.token));
+    expect(cur.status).toBe(200);
+    const courses = cur.body.courses as Course[];
+    expect(courses).toHaveLength(3);
+    for (const c of courses) {
+      expect(c.id.startsWith(prefix)).toBe(true);
+      expect(c.audience).toBe('child');
+      expect(c.ageBand).toBe(band);
+      expect(c.lessons).toHaveLength(3);
+      expect(c.lessons.every((l) => l.hasQuiz)).toBe(true);
+      expect(c.quizzes).toHaveLength(3);
+    }
+
+    const content = await api.get('/api/content').set(auth(child.token));
+    expect(content.body.challenges).toHaveLength(3);
+    expect(content.body.challenges.every((c: { id: string }) => c.id.startsWith(`${prefix}ch`))).toBe(true);
+    expect(content.body.assessments).toHaveLength(1);
+    expect(content.body.assessments[0].id.startsWith(`${prefix}as`)).toBe(true);
+    expect(content.body.assessments[0].questions.length).toBeGreaterThanOrEqual(6);
+  });
+
+  it("won't serve parent lessons, courses or quizzes to a child, or another band's content", async () => {
+    await seedContentIfEmpty();
+    const parent = await createParentWithFamily(cleanup, 'kid-guard-p');
+    const child = await addChildAndLogin(cleanup, parent, 'kid-guard-c', '6-9');
+
+    expect((await api.get('/api/lessons/c1l0').set(auth(child.token))).status).toBe(404);
+    expect((await api.get('/api/courses/c1').set(auth(child.token))).status).toBe(404);
+    expect((await api.get('/api/lessons/c1l0/quiz').set(auth(child.token))).status).toBe(404);
+    // A 14-17 lesson is not for a 6-9 child; their own band's lesson is.
+    expect((await api.get('/api/lessons/kb3c1l1').set(auth(child.token))).status).toBe(404);
+    expect((await api.get('/api/lessons/kb1c1l1').set(auth(child.token))).status).toBe(200);
+    expect((await api.get('/api/lessons/kb1c1l1/quiz').set(auth(child.token))).status).toBe(200);
+
+    const list = await api.get('/api/courses').set(auth(child.token));
+    expect((list.body.courses as { id: string }[]).every((c) => c.id.startsWith('kb1'))).toBe(true);
+
+    // ...and a parent can't open kid lessons either.
+    expect((await api.get('/api/lessons/kb1c1l1').set(auth(parent.token))).status).toBe(404);
+  });
+
+  it('seeds kid content into a database that already has the parent catalogue (additive, idempotent)', async () => {
+    await seedContentIfEmpty();
+    await seedContentIfEmpty();
+    const parent = await createParentWithFamily(cleanup, 'kid-seed-p');
+    const child = await addChildAndLogin(cleanup, parent, 'kid-seed-c', '10-13');
+    const cur = await api.get('/api/curriculum').set(auth(child.token));
+    expect(cur.body.courses).toHaveLength(3);
+  });
+});

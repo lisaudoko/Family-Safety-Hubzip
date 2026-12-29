@@ -653,6 +653,10 @@ export const challengesTable = pgTable(
     steps: jsonb('steps').$type<string[]>().notNull().default([]),
     tips: jsonb('tips').$type<string[]>().notNull().default([]),
     success_criteria: text('success_criteria'),
+    // 'parent' | 'child' | 'both'. Child accounts only see 'child'/'both'.
+    audience: text('audience').notNull().default('parent'),
+    // For child content: '6-9' | '10-13' | '14-17'. null = every age band.
+    age_band: text('age_band'),
     sort_order: integer('sort_order').notNull().default(0),
     is_published: boolean('is_published').notNull().default(true),
     created_at: timestamp('created_at').notNull().defaultNow(),
@@ -672,6 +676,8 @@ export const assessmentsTable = pgTable(
     icon_name: text('icon_name').notNull(),
     color: text('color').notNull(),
     duration: text('duration').notNull(),
+    audience: text('audience').notNull().default('parent'),
+    age_band: text('age_band'),
     sort_order: integer('sort_order').notNull().default(0),
     is_published: boolean('is_published').notNull().default(true),
     created_at: timestamp('created_at').notNull().defaultNow(),
@@ -724,6 +730,7 @@ export const coursesTable = pgTable(
     color: text('color').notNull(),
     is_premium: boolean('is_premium').notNull().default(false),
     audience: text('audience').notNull().default('parent'),
+    age_band: text('age_band'),
     sort_order: integer('sort_order').notNull().default(0),
     is_published: boolean('is_published').notNull().default(true),
     created_at: timestamp('created_at').notNull().defaultNow(),

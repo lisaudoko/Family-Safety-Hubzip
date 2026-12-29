@@ -403,6 +403,12 @@ export async function runStartupMigrations(): Promise<void> {
          updated_at TIMESTAMP NOT NULL DEFAULT NOW()
        )`,
       `CREATE INDEX IF NOT EXISTS courses_sort_order_idx ON courses(sort_order)`,
+      // Kid-specific content: audience + age band on courses, challenges, assessments.
+      `ALTER TABLE courses ADD COLUMN IF NOT EXISTS age_band TEXT`,
+      `ALTER TABLE challenges ADD COLUMN IF NOT EXISTS audience TEXT NOT NULL DEFAULT 'parent'`,
+      `ALTER TABLE challenges ADD COLUMN IF NOT EXISTS age_band TEXT`,
+      `ALTER TABLE assessments ADD COLUMN IF NOT EXISTS audience TEXT NOT NULL DEFAULT 'parent'`,
+      `ALTER TABLE assessments ADD COLUMN IF NOT EXISTS age_band TEXT`,
 
       // ── lessons ───────────────────────────────────────────────────────────────
       `CREATE TABLE IF NOT EXISTS lessons (

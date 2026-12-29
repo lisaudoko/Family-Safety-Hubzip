@@ -3,6 +3,7 @@ import React, { useCallback, useRef, useState } from "react";
 import { Platform, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useAuth } from "@/context/AuthContext";
 import { useFamily } from "@/context/FamilyContext";
 import { useContent } from "@/hooks/useContent";
 import { useCurriculum } from "@/hooks/useCurriculum";
@@ -27,6 +28,7 @@ const CATEGORIES = ["All", "Safety", "Social", "Privacy", "Technology", "Gaming"
 export default function LearnScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const { user } = useAuth();
   const { progress } = useFamily();
   const { courses: COURSES, isLoading: coursesLoading, error: coursesError } = useCurriculum();
   const { challenges: CHALLENGES } = useContent();
@@ -131,7 +133,7 @@ export default function LearnScreen() {
 
       {activeTab === "Challenges" && (
         <View style={styles.list}>
-          <SectionHeader title={`${filteredChallenges.length} Family Challenges`} />
+          <SectionHeader title={`${filteredChallenges.length} ${user?.role === "child" ? "Challenges" : "Family Challenges"}`} />
           {filteredChallenges.length === 0 ? (
             <EmptyState
               icon="flag"

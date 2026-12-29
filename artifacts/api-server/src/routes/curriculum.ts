@@ -11,6 +11,7 @@ import {
 import { and, asc, eq } from "drizzle-orm";
 import { requireAuth, type AuthRequest } from "../lib/auth-middleware.js";
 import { isFamilyPremium } from "../lib/subscription.js";
+import { resolveContentScope, visibleInScope } from "../lib/content-scope.js";
 
 const router = Router();
 router.use(requireAuth as any);
@@ -22,13 +23,25 @@ function lockedContent(locked: boolean) {
     : {};
 }
 
+/** True when the caller may see this course (kid courses are age-banded; parents never see them). */
+async function courseVisibleTo(req: AuthRequest, courseId: string): Promise<boolean> {
+  const scope = await resolveContentScope(req);
+  const [c] = await db
+    .select({ audience: coursesTable.audience, age_band: coursesTable.age_band })
+    .from(coursesTable)
+    .where(eq(coursesTable.id, courseId))
+    .limit(1);
+  return !!c && visibleInScope(scope, c);
+}
+
 // ── Full curriculum (aggregate, for client bootstrap) ────────────────────────
 
 // GET /api/curriculum — full nested courses+lessons+quizzes+badges in one call
 router.get("/curriculum", async (req: AuthRequest, res, next) => {
   try {
     const premium = await isFamilyPremium(req.familyId);
-    const [courses, lessons, quizzes, questions, badges] = await Promise.all([
+    const scope = await resolveContentScope(req);
+    const [allCourses, lessons, quizzes, questions, badges] = await Promise.all([
       db
         .select()
         .from(coursesTable)
@@ -39,6 +52,9 @@ router.get("/curriculum", async (req: AuthRequest, res, next) => {
       db.select().from(quizQuestionsTable).orderBy(asc(quizQuestionsTable.sort_order)),
       db.select().from(badgesTable),
     ]);
+
+    // Children only receive kid-written courses for their own age band.
+    const courses = allCourses.filter((c) => visibleInScope(scope, c));
 
     const questionsByQuiz = new Map<string, typeof questions>();
     for (const q of questions) {
@@ -72,6 +88,7 @@ router.get("/curriculum", async (req: AuthRequest, res, next) => {
           color: c.color,
           isPremium: c.is_premium,
           audience: c.audience,
+          ageBand: c.age_band,
           lessons: courseLessons.map((l) => ({
             id: l.id,
             courseId: l.course_id,
@@ -141,11 +158,14 @@ router.get("/courses", async (req: AuthRequest, res, next) => {
     if (audience) conditions.push(eq(coursesTable.audience, audience));
     if (category) conditions.push(eq(coursesTable.category, category));
 
-    const courses = await db
-      .select()
-      .from(coursesTable)
-      .where(and(...conditions))
-      .orderBy(asc(coursesTable.sort_order));
+    const scope = await resolveContentScope(req);
+    const courses = (
+      await db
+        .select()
+        .from(coursesTable)
+        .where(and(...conditions))
+        .orderBy(asc(coursesTable.sort_order))
+    ).filter((c) => visibleInScope(scope, c));
 
     const lessons = await db
       .select({
@@ -197,7 +217,7 @@ router.get("/courses/:courseId", async (req: AuthRequest, res, next) => {
       .where(eq(coursesTable.id, courseId))
       .limit(1);
 
-    if (!course) {
+    if (!course || !visibleInScope(await resolveContentScope(req), course)) {
       res.status(404).json({ error: "Course not found" });
       return;
     }
@@ -258,7 +278,7 @@ router.get("/lessons/:lessonId", async (req: AuthRequest, res, next) => {
       .where(eq(lessonsTable.id, lessonId))
       .limit(1);
 
-    if (!lesson) {
+    if (!lesson || !(await courseVisibleTo(req, lesson.course_id))) {
       res.status(404).json({ error: "Lesson not found" });
       return;
     }
@@ -311,7 +331,10 @@ router.get("/lessons/:lessonId/quiz", async (req: AuthRequest, res, next) => {
       .where(eq(quizzesTable.lesson_id, lessonId))
       .limit(1);
 
-    if (!quiz) {
+    const [quizLesson] = quiz
+      ? await db.select({ course_id: lessonsTable.course_id }).from(lessonsTable).where(eq(lessonsTable.id, lessonId)).limit(1)
+      : [];
+    if (!quiz || !quizLesson || !(await courseVisibleTo(req, quizLesson.course_id))) {
       res.status(404).json({ error: "Quiz not found" });
       return;
     }

@@ -95,6 +95,7 @@ export async function addChildAndLogin(
   cleanup: Cleanup,
   parent: ParentContext,
   label = 'child',
+  ageBand: '6-9' | '10-13' | '14-17' = '10-13',
 ): Promise<ChildContext> {
   const childId = randomUUID();
   cleanup.trackUser(childId);
@@ -102,7 +103,7 @@ export async function addChildAndLogin(
   const createRes = await api
     .post('/api/family/children')
     .set('Authorization', `Bearer ${parent.token}`)
-    .send({ id: childId, familyId: parent.familyId, name: `Test ${label}`, ageBand: '10-13', pin });
+    .send({ id: childId, familyId: parent.familyId, name: `Test ${label}`, ageBand, pin });
   if (createRes.status !== 200) {
     throw new Error(`addChild failed: ${createRes.status} ${JSON.stringify(createRes.body)}`);
   }

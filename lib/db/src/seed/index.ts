@@ -2,7 +2,10 @@ import { sql } from 'drizzle-orm';
 import type { PgTable } from 'drizzle-orm/pg-core';
 import type { db } from '../index';
 import {
+  assessmentQuestionsTable,
+  assessmentsTable,
   badgesTable,
+  challengesTable,
   coursesTable,
   lessonsTable,
   quizQuestionsTable,
@@ -11,6 +14,7 @@ import {
 } from '../schema';
 import { allLessons, badges, courses, quizQuestions, quizzes } from './curriculum-data';
 import { tips } from './tips-data';
+import { buildKidContentRows } from './kid-content';
 
 // Type-only import (erased at build time) so this module never imports ../index at
 // runtime - callers pass their `db` in, which avoids a circular import.
@@ -60,4 +64,38 @@ export async function seedWeeklyTips(database: Database, force = false): Promise
     .values(tips)
     .onConflictDoNothing({ target: weeklyTipsTable.id });
   return tips.length;
+}
+
+/**
+ * Adds the kid-specific courses, lessons, quizzes, challenges and self-check
+ * assessments (audience "child", one set per age band). Unlike seedCurriculum this
+ * is additive and runs on every boot: rows are keyed by stable ids and inserted with
+ * onConflictDoNothing, so existing databases (which already hold the parent
+ * catalogue) pick the kid content up on the next deploy, and rows edited in the
+ * database are never overwritten. Returns how many courses were newly added.
+ */
+export async function seedKidContent(database: Database): Promise<number> {
+  const rows = buildKidContentRows();
+  let added = 0;
+  await database.transaction(async (tx) => {
+    const inserted = await tx
+      .insert(coursesTable)
+      .values(rows.courses)
+      .onConflictDoNothing({ target: coursesTable.id })
+      .returning({ id: coursesTable.id });
+    added = inserted.length;
+    await tx.insert(lessonsTable).values(rows.lessons).onConflictDoNothing({ target: lessonsTable.id });
+    await tx.insert(quizzesTable).values(rows.quizzes).onConflictDoNothing({ target: quizzesTable.id });
+    await tx
+      .insert(quizQuestionsTable)
+      .values(rows.quizQuestions)
+      .onConflictDoNothing({ target: quizQuestionsTable.id });
+    await tx.insert(challengesTable).values(rows.challenges).onConflictDoNothing({ target: challengesTable.id });
+    await tx.insert(assessmentsTable).values(rows.assessments).onConflictDoNothing({ target: assessmentsTable.id });
+    await tx
+      .insert(assessmentQuestionsTable)
+      .values(rows.assessmentQuestions)
+      .onConflictDoNothing({ target: assessmentQuestionsTable.id });
+  });
+  return added;
 }

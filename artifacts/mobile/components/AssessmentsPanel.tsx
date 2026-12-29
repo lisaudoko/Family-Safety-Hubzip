@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { Alert, Platform, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { useAuth } from "@/context/AuthContext";
 import { useFamily } from "@/context/FamilyContext";
 import { useContent } from "@/hooks/useContent";
 import { Badge, Body, Button, Card, Caption, H1, H2, H3, ProgressBar, ScoreRing, Small } from "@/components/primitives";
@@ -30,10 +31,22 @@ const CATEGORY_RECOMMENDATIONS: Record<string, string> = {
   Scams: "Practice spotting fake messages together — make it a game to identify phishing red flags.",
 };
 
+// Same categories, written for a child reading it themselves.
+const KID_CATEGORY_RECOMMENDATIONS: Record<string, string> = {
+  Privacy: "Keep your private stuff private: your address, school, passwords and photos. Ask a grown-up before you share anything.",
+  Safety: "If anything online feels weird, scary or yucky, stop and tell a grown-up you trust. You will never be in trouble for telling.",
+  Communication: "Pick a grown-up you can talk to about what happens online, and check in with them a little every week.",
+  Wellness: "Give your brain and eyes a rest. Try a screen-free hour to play outside, draw, read or hang out with someone.",
+  "Digital Footprint": "Everything you post can stick around. Pause and ask yourself: would I be okay with this being seen next year?",
+  Scams: "If something sounds too good to be true, it probably is. Check with a grown-up before you click, tap or download.",
+};
+
 type Answer = { optionIndex: number; score: number; category: string };
 
 export function AssessmentsPanel() {
   const colors = useColors();
+  const { user } = useAuth();
+  const isChild = user?.role === "child";
   const { progress, setAssessmentResult } = useFamily();
   const { assessments: ASSESSMENTS } = useContent();
   const haptics = useHaptics();
@@ -109,9 +122,9 @@ export function AssessmentsPanel() {
 
   const getLevel = (score: number) => {
     const pct = score / maxScore;
-    if (pct >= 0.75) return { label: "Digital Safety Leader", color: colors.success, icon: "award" as const, desc: "Your family has strong foundations in this area. Keep up the great work!" };
-    if (pct >= 0.5) return { label: "Building Solid Ground", color: colors.accent, icon: "trending-up" as const, desc: "Good start! A few more conversations and practices will make your family even safer." };
-    return { label: "Starting the Journey", color: colors.info, icon: "compass" as const, desc: "Every expert starts somewhere. The courses in Learn will help you build your toolkit." };
+    if (pct >= 0.75) return { label: "Digital Safety Leader", color: colors.success, icon: "award" as const, desc: isChild ? "You know your stuff here. Keep it up, and help a friend or sibling stay safe too!" : "Your family has strong foundations in this area. Keep up the great work!" };
+    if (pct >= 0.5) return { label: "Building Solid Ground", color: colors.accent, icon: "trending-up" as const, desc: isChild ? "Nice start! A few more lessons and some chats with a grown-up will make you even safer online." : "Good start! A few more conversations and practices will make your family even safer." };
+    return { label: "Starting the Journey", color: colors.info, icon: "compass" as const, desc: isChild ? "Everybody starts somewhere. The lessons in Learn will teach you the tricks to stay safe." : "Every expert starts somewhere. The courses in Learn will help you build your toolkit." };
   };
 
   // --- Assessment list -----------------------------------------------------
@@ -119,7 +132,9 @@ export function AssessmentsPanel() {
     return (
       <View style={[styles.content, { paddingTop: 4, paddingBottom: bottomPad + 100 }]}>
         <Body color={colors.mutedForeground}>
-          Quick, honest check-ins to understand your family&apos;s digital readiness and get personalized recommendations.
+          {isChild
+            ? "Quick quizzes about you and the internet. They aren't tests, and nobody gets in trouble. Answer honestly to get tips that fit you."
+            : "Quick, honest check-ins to understand your family's digital readiness and get personalized recommendations."}
         </Body>
 
         {ASSESSMENTS.length === 0 && (
@@ -228,8 +243,8 @@ export function AssessmentsPanel() {
             <Card variant="flat" style={[styles.recoCard, { backgroundColor: colors.secondary }]}>
               <Feather name="book-open" size={18} color={colors.primary} />
               <View style={{ flex: 1 }}>
-                <Body color={colors.foreground} style={{ fontFamily: fontFamily.semibold, marginBottom: 3 }}>Start with a course</Body>
-                <Caption color={colors.mutedForeground}>The courses in Learn are great starting points for building this skill as a family.</Caption>
+                <Body color={colors.foreground} style={{ fontFamily: fontFamily.semibold, marginBottom: 3 }}>{isChild ? "Try a lesson" : "Start with a course"}</Body>
+                <Caption color={colors.mutedForeground}>{isChild ? "The lessons in Learn will help you get better at this." : "The courses in Learn are great starting points for building this skill as a family."}</Caption>
               </View>
             </Card>
           )}
@@ -238,15 +253,15 @@ export function AssessmentsPanel() {
               <Feather name={CATEGORY_ICONS[cat] ?? "info"} size={18} color={colors.primary} />
               <View style={{ flex: 1 }}>
                 <Body color={colors.foreground} style={{ fontFamily: fontFamily.semibold, marginBottom: 3 }}>{cat}</Body>
-                <Caption color={colors.mutedForeground}>{CATEGORY_RECOMMENDATIONS[cat] ?? "Keep building your family's digital safety knowledge."}</Caption>
+                <Caption color={colors.mutedForeground}>{(isChild ? KID_CATEGORY_RECOMMENDATIONS[cat] : CATEGORY_RECOMMENDATIONS[cat]) ?? (isChild ? "Keep learning how to stay safe online." : "Keep building your family's digital safety knowledge.")}</Caption>
               </View>
             </Card>
           ))}
           <Card variant="flat" style={[styles.recoCard, { backgroundColor: colors.secondary }]}>
             <Feather name="file-text" size={18} color={colors.primary} />
             <View style={{ flex: 1 }}>
-              <Body color={colors.foreground} style={{ fontFamily: fontFamily.semibold, marginBottom: 3 }}>Create a Family Agreement</Body>
-              <Caption color={colors.mutedForeground}>A shared technology agreement sets expectations and opens dialogue for everyone.</Caption>
+              <Body color={colors.foreground} style={{ fontFamily: fontFamily.semibold, marginBottom: 3 }}>{isChild ? "Talk to a grown-up" : "Create a Family Agreement"}</Body>
+              <Caption color={colors.mutedForeground}>{isChild ? "Share what you learned with someone you trust. Ask them any questions you still have." : "A shared technology agreement sets expectations and opens dialogue for everyone."}</Caption>
             </View>
           </Card>
         </View>
